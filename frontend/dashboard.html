@@ -1,29 +1,198 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fr">
-  <head>
+<head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Tableau de bord | SI de l'Usine Connectée</title>
 
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
     <script src="js/dashboard.js" defer></script>
-  </head>
+</head>
 
-  <body>
-    <main style="max-width: 800px; margin: 80px auto; padding: 24px">
-      <h1>SI de l'Usine Connectée</h1>
+<body>
 
-      <h2>Tableau de bord</h2>
+    <!-- Menu latéral -->
+    <aside class="sidebar">
 
-      <p id="welcome-message">Chargement...</p>
+        <div class="brand">
+            <div class="brand-logo">SI</div>
+            <div>
+                <h2>Usine Connectée</h2>
+                <span>Supervision industrielle</span>
+            </div>
+        </div>
 
-      <p>
-        L'authentification fonctionne. Le tableau de bord sera développé
-        prochainement.
-      </p>
+        <p class="menu-title">MENU PRINCIPAL</p>
 
-      <button id="logout-button" type="button">Se déconnecter</button>
+        <nav class="navigation">
+            <button class="nav-link active" data-page="supervision">
+                Tableau de bord
+            </button>
+
+            <button class="nav-link" data-page="configuration">
+                Configuration
+            </button>
+
+            <button class="nav-link" data-page="historique">
+                Historique
+            </button>
+
+            <button class="nav-link" data-page="administration"
+                    id="admin-menu" hidden>
+                Administration
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>SI de l'Usine Connectée</span>
+            <small>Version 1.0</small>
+        </div>
+
+    </aside>
+
+    <!-- Espace principal -->
+    <main class="main-content">
+
+        <!-- En-tête -->
+        <header class="topbar">
+            <div>
+                <h1 id="page-title">Tableau de bord</h1>
+                <p>Plateforme de supervision industrielle</p>
+            </div>
+
+            <div class="user-area">
+                <span id="welcome-message">Chargement...</span>
+
+                <button id="logout-button" type="button">
+                    Se déconnecter
+                </button>
+            </div>
+        </header>
+
+        <div class="workspace">
+
+            <!-- Page de supervision -->
+            <section id="supervision" class="page active">
+
+                <div class="section-heading">
+                    <h2>Vue d'ensemble</h2>
+                    <p>Suivi des équipements et des données process.</p>
+                </div>
+
+                <div class="stats-grid">
+
+                    <article class="stat-card">
+                        <span class="stat-label">Variables suivies</span>
+                        <strong id="total-variables">—</strong>
+                        <span class="stat-description">
+                            Variables configurées
+                        </span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">Automates connectés</span>
+                        <strong id="total-automates">—</strong>
+                        <span class="stat-description">
+                            Équipements communicants
+                        </span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">Mesures enregistrées</span>
+                        <strong id="total-mesures">—</strong>
+                        <span class="stat-description">
+                            Données historisées
+                        </span>
+                    </article>
+
+                    <article class="stat-card">
+                        <span class="stat-label">Erreurs de communication</span>
+                        <strong id="total-erreurs">—</strong>
+                        <span class="stat-description">
+                            État des communications
+                        </span>
+                    </article>
+
+                </div>
+
+                <div class="panel">
+                    <h2>Supervision en temps réel</h2>
+                    <p>Visualisation des variables industrielles.</p>
+
+                    <div id="charts-container" class="empty-state">
+                        <h3>Aucune donnée disponible</h3>
+                        <p>
+                            Les graphiques seront affichés après
+                            la configuration et l'acquisition des variables.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>État des communications</h2>
+
+                    <div class="empty-state">
+                        Aucun automate connecté pour le moment.
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Page de configuration -->
+            <section id="configuration" class="page">
+                <div class="section-heading">
+                    <h2>Configuration des variables</h2>
+                    <p>Paramétrage des automates et des variables à surveiller.</p>
+                </div>
+
+                <div class="panel">
+                    <h2>Variables configurées</h2>
+
+                    <div class="empty-state">
+                        Le module de configuration sera intégré
+                        lors de la prochaine étape.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page historique -->
+            <section id="historique" class="page">
+                <div class="section-heading">
+                    <h2>Historique des données</h2>
+                    <p>Consultation et export des mesures enregistrées.</p>
+                </div>
+
+                <div class="panel">
+                    <h2>Recherche des mesures</h2>
+
+                    <div class="empty-state">
+                        Le module d'historisation sera intégré prochainement.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page administration -->
+            <section id="administration" class="page">
+                <div class="section-heading">
+                    <h2>Administration</h2>
+                    <p>Gestion des utilisateurs et des droits d'accès.</p>
+                </div>
+
+                <div class="panel">
+                    <h2>Gestion des utilisateurs</h2>
+
+                    <div class="empty-state">
+                        Le module de gestion des utilisateurs
+                        sera intégré prochainement.
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
     </main>
-  </body>
+
+</body>
 </html>

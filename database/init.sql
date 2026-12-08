@@ -11,3 +11,53 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
 
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+
+-- Table de configuration des variables à surveiller
+CREATE TABLE IF NOT EXISTS variables (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    nom VARCHAR(100) NOT NULL,
+
+    adresse_ip VARCHAR(45) NOT NULL,
+
+    port INT NOT NULL DEFAULT 502,
+
+    unit_id INT NOT NULL DEFAULT 1,
+
+    type_registre ENUM(
+        'holding_register',
+        'input_register',
+        'coil',
+        'discrete_input'
+    ) NOT NULL DEFAULT 'holding_register',
+
+    adresse_registre INT NOT NULL,
+
+    frequence INT NOT NULL DEFAULT 5,
+
+    unite VARCHAR(20),
+
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- Table d'historisation des mesures
+CREATE TABLE IF NOT EXISTS mesures (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+
+    variable_id INT NOT NULL,
+
+    valeur DOUBLE NOT NULL,
+
+    horodatage DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    CONSTRAINT fk_mesures_variable
+        FOREIGN KEY (variable_id)
+        REFERENCES variables(id)
+        ON DELETE RESTRICT,
+
+    INDEX idx_variable_horodatage (variable_id, horodatage)
+);
