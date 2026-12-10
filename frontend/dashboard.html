@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Tableau de bord | SI de l'Usine Connectée</title>
+
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <script src="js/dashboard.js" defer></script>
+  </head>
+
+  <body>
+    <!-- Menu latéral -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">SI</div>
+        <div>
+          <h2>Usine Connectée</h2>
+          <span>Supervision industrielle</span>
+        </div>
+      </div>
+
+      <p class="menu-title">MENU PRINCIPAL</p>
+
+      <nav class="navigation">
+        <button class="nav-link active" data-page="supervision">
+          Tableau de bord
+        </button>
+
+        <button class="nav-link" data-page="configuration">
+          Configuration
+        </button>
+
+        <button class="nav-link" data-page="historique">Historique</button>
+
+        <button
+          class="nav-link"
+          data-page="administration"
+          id="admin-menu"
+          hidden
+        >
+          Administration
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>SI de l'Usine Connectée</span>
+        <small>Version 1.0</small>
+      </div>
+    </aside>
+
+    <!-- Espace principal -->
+    <main class="main-content">
+      <!-- En-tête -->
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Tableau de bord</h1>
+          <p>Plateforme de supervision industrielle</p>
+        </div>
+
+        <div class="user-area">
+          <span id="welcome-message">Chargement...</span>
+
+          <button id="logout-button" type="button">Se déconnecter</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- ==================================
+                 PAGE DE SUPERVISION
+                 ================================== -->
+
+        <section id="supervision" class="page active">
+          <div class="section-heading">
+            <h2>Vue d'ensemble</h2>
+            <p>Suivi des équipements et des données process.</p>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-label">Variables suivies</span>
+              <strong id="total-variables">—</strong>
+              <span class="stat-description"> Variables configurées </span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-label">Automates connectés</span>
+              <strong id="total-automates">—</strong>
+              <span class="stat-description"> Équipements communicants </span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-label">Mesures enregistrées</span>
+              <strong id="total-mesures">—</strong>
+              <span class="stat-description"> Données historisées </span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-label">Erreurs de communication</span>
+              <strong id="total-erreurs">—</strong>
+              <span class="stat-description"> État des communications </span>
+            </article>
+          </div>
+
+          <!-- Graphiques de supervision -->
+          <div class="panel">
+            <h2>Supervision en temps réel</h2>
+            <p>Visualisation des variables industrielles.</p>
+
+            <div id="charts-container" class="empty-state">
+              <h3>Aucune donnée disponible</h3>
+              <p>
+                Les graphiques seront affichés après la configuration et
+                l'acquisition des variables.
+              </p>
+            </div>
+          </div>
+
+          <!-- État des communications -->
+          <div class="panel">
+            <h2>État des communications</h2>
+
+            <div class="empty-state">
+              Aucun automate connecté pour le moment.
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================
+                 PAGE DE CONFIGURATION
+                 ================================== -->
+
+        <section id="configuration" class="page">
+          <div class="section-heading">
+            <h2>Configuration des variables</h2>
+            <p>Paramétrage des automates et des variables à surveiller.</p>
+          </div>
+
+          <!-- Formulaire réservé aux administrateurs -->
+          <div class="panel" id="configuration-form-panel" hidden>
+            <h2 id="form-title">Ajouter une variable</h2>
+
+            <p>
+              Renseignez les paramètres de communication et d'acquisition de la
+              variable.
+            </p>
+
+            <form id="variable-form">
+              <!-- Identifiant utilisé lors de la modification -->
+              <input type="hidden" id="variable-id" />
+
+              <div class="form-grid">
+                <!-- Nom de la variable -->
+                <div class="form-group">
+                  <label for="nom"> Nom de la variable </label>
+
+                  <input
+                    type="text"
+                    id="nom"
+                    placeholder="Ex : Température"
+                    maxlength="100"
+                    required
+                  />
+                </div>
+
+                <!-- Adresse IP -->
+                <div class="form-group">
+                  <label for="adresse-ip"> Adresse IP de l'automate </label>
+
+                  <input
+                    type="text"
+                    id="adresse-ip"
+                    placeholder="Ex : 192.168.1.10"
+                    maxlength="45"
+                    required
+                  />
+                </div>
+
+                <!-- Port Modbus -->
+                <div class="form-group">
+                  <label for="port"> Port Modbus </label>
+
+                  <input
+                    type="number"
+                    id="port"
+                    value="502"
+                    min="1"
+                    max="65535"
+                    required
+                  />
+                </div>
+
+                <!-- Identifiant Modbus -->
+                <div class="form-group">
+                  <label for="unit-id"> Unit ID </label>
+
+                  <input
+                    type="number"
+                    id="unit-id"
+                    value="1"
+                    min="0"
+                    max="255"
+                    required
+                  />
+                </div>
+
+                <!-- Type de registre -->
+                <div class="form-group">
+                  <label for="type-registre"> Type de registre </label>
+
+                  <select id="type-registre" required>
+                    <option value="holding_register">Holding Register</option>
+
+                    <option value="input_register">Input Register</option>
+
+                    <option value="coil">Coil</option>
+
+                    <option value="discrete_input">Discrete Input</option>
+                  </select>
+                </div>
+
+                <!-- Adresse du registre -->
+                <div class="form-group">
+                  <label for="adresse-registre"> Adresse du registre </label>
+
+                  <input
+                    type="number"
+                    id="adresse-registre"
+                    value="0"
+                    min="0"
+                    max="65535"
+                    required
+                  />
+                </div>
+
+                <!-- Fréquence d'acquisition -->
+                <div class="form-group">
+                  <label for="frequence"> Fréquence (secondes) </label>
+
+                  <input
+                    type="number"
+                    id="frequence"
+                    value="5"
+                    min="1"
+                    max="86400"
+                    required
+                  />
+                </div>
+
+                <!-- Unité de mesure -->
+                <div class="form-group">
+                  <label for="unite"> Unité de mesure </label>
+
+                  <input
+                    type="text"
+                    id="unite"
+                    maxlength="20"
+                    placeholder="Ex : °C, bar, tr/min"
+                  />
+                </div>
+              </div>
+
+              <!-- Activation de l'acquisition -->
+              <div class="checkbox-group">
+                <input type="checkbox" id="variable-active" checked />
+
+                <label for="variable-active"> Activer l'acquisition </label>
+              </div>
+
+              <!-- Boutons du formulaire -->
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" id="save-variable">
+                  Ajouter la variable
+                </button>
+
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  id="cancel-variable"
+                >
+                  Annuler
+                </button>
+              </div>
+
+              <!-- Messages de confirmation ou d'erreur -->
+              <p id="variable-message" role="status"></p>
+            </form>
+          </div>
+
+          <!-- Tableau des variables configurées -->
+          <div class="panel">
+            <h2>Variables configurées</h2>
+
+            <p>
+              Liste des variables enregistrées et de leurs paramètres de
+              supervision.
+            </p>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Adresse IP</th>
+                    <th>Port</th>
+                    <th>Registre</th>
+                    <th>Fréquence</th>
+                    <th>Unité</th>
+                    <th>État</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody id="variables-table-body">
+                  <tr>
+                    <td colspan="8" class="empty-table">
+                      Aucune variable configurée.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================
+                 PAGE HISTORIQUE
+                 ================================== -->
+
+        <section id="historique" class="page">
+          <div class="section-heading">
+            <h2>Historique des données</h2>
+            <p>Consultation et export des mesures enregistrées.</p>
+          </div>
+
+          <div class="panel">
+            <h2>Recherche des mesures</h2>
+
+            <div class="empty-state">
+              Le module d'historisation sera intégré prochainement.
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================
+                 PAGE ADMINISTRATION
+                 ================================== -->
+
+        <section id="administration" class="page">
+          <div class="section-heading">
+            <h2>Administration</h2>
+            <p>Gestion des utilisateurs et des droits d'accès.</p>
+          </div>
+
+          <div class="panel">
+            <h2>Gestion des utilisateurs</h2>
+
+            <div class="empty-state">
+              Le module de gestion des utilisateurs sera intégré prochainement.
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

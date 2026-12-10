@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Connexion | SI de l'Usine Connectée</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/login.css" />
+
+    <script src="js/login.js" defer></script>
+  </head>
+
+  <body class="login-page">
+    <main class="login-container">
+      <section class="login-card">
+        <!-- En-tête -->
+        <header class="login-header">
+          <div class="login-logo">UC</div>
+
+          <h1>SI de l'Usine Connectée</h1>
+          <p>Plateforme de supervision industrielle</p>
+        </header>
+
+        <!-- Formulaire de connexion -->
+        <form id="login-form">
+          <h2>Connexion</h2>
+          <p class="form-description">
+            Identifiez-vous pour accéder à la plateforme.
+          </p>
+
+          <div class="form-group">
+            <label for="username">Nom d'utilisateur</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Votre nom d'utilisateur"
+              autocomplete="username"
+              maxlength="50"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Votre mot de passe"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <!-- Messages d'erreur -->
+          <p
+            id="login-error"
+            class="error-message"
+            role="alert"
+            aria-live="polite"
+            hidden
+          ></p>
+
+          <button type="submit" id="login-button">Se connecter</button>
+        </form>
+
+        <!-- Pied de page -->
+        <footer class="login-footer">
+          <p>SI de l'Usine Connectée</p>
+          <p>Projet académique — UniLaSalle Amiens</p>
+        </footer>
+      </section>
+    </main>
+  </body>
+</html>
