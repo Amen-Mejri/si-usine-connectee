@@ -3,6 +3,7 @@ const path = require("path");
 const session = require("express-session");
 const pool = require("./config/database");
 const authRoutes = require("./routes/authRoutes");
+const variableRoutes = require("./routes/variableRoutes");
 
 const app = express();
 const PORT = 3000;
@@ -31,6 +32,7 @@ app.use(
 
 // Routes d'authentification
 app.use("/api/auth", authRoutes);
+app.use("/api/variables", variableRoutes);
 
 // Fichiers du frontend
 app.use(express.static(path.join(__dirname, "../../frontend")));
