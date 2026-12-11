@@ -134,6 +134,22 @@ function validerVariable(data) {
         return "L'unité de mesure est invalide.";
     }
 
+    // Validation du facteur d'échelle
+    if (
+        data.facteur_echelle !== undefined &&
+        !Number.isFinite(data.facteur_echelle)
+    ) {
+        return "Le facteur d'échelle est invalide.";
+    }
+
+    // Validation du décalage
+    if (
+        data.decalage !== undefined &&
+        !Number.isFinite(data.decalage)
+    ) {
+        return "Le décalage est invalide.";
+    }
+
     if (typeof data.active !== "boolean") {
         return "L'état de la variable est invalide.";
     }
@@ -153,6 +169,8 @@ function preparerValeurs(data) {
         data.adresse_registre,
         data.frequence,
         data.unite?.trim() || null,
+        data.facteur_echelle ?? 1,
+        data.decalage ?? 0,
         data.active
     ];
 }
@@ -262,9 +280,11 @@ router.post("/", verifierAdmin, async (req, res, next) => {
                 adresse_registre,
                 frequence,
                 unite,
+                facteur_echelle,
+                decalage,
                 active
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             preparerValeurs(req.body)
         );
 
@@ -308,6 +328,34 @@ router.put(
                 });
             }
 
+            // Conserver les paramètres de conversion
+            // si le formulaire ne les transmet pas encore
+            const variablesExistantes = await pool.query(
+                `SELECT facteur_echelle, decalage
+                 FROM variables
+                 WHERE id = ?`,
+                [req.variableId]
+            );
+
+            if (variablesExistantes.length === 0) {
+                return res.status(404).json({
+                    message: "Variable introuvable."
+                });
+            }
+
+            const ancienneVariable = variablesExistantes[0];
+
+            const donnees = {
+                ...req.body,
+                facteur_echelle:
+                    req.body.facteur_echelle ??
+                    ancienneVariable.facteur_echelle,
+
+                decalage:
+                    req.body.decalage ??
+                    ancienneVariable.decalage
+            };
+
             await pool.query(
                 `UPDATE variables
                  SET nom = ?,
@@ -318,10 +366,12 @@ router.put(
                      adresse_registre = ?,
                      frequence = ?,
                      unite = ?,
+                     facteur_echelle = ?,
+                     decalage = ?,
                      active = ?
                  WHERE id = ?`,
                 [
-                    ...preparerValeurs(req.body),
+                    ...preparerValeurs(donnees),
                     req.variableId
                 ]
             );

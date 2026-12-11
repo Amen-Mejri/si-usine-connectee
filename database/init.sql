@@ -1,3 +1,4 @@
+-- Table des utilisateurs
 CREATE TABLE IF NOT EXISTS utilisateurs (
     id INT AUTO_INCREMENT PRIMARY KEY,
 
@@ -37,6 +38,13 @@ CREATE TABLE IF NOT EXISTS variables (
     frequence INT NOT NULL DEFAULT 5,
 
     unite VARCHAR(20),
+
+    -- Paramètres de conversion de la valeur brute
+    -- Valeur physique = Valeur brute × Facteur + Décalage
+
+    facteur_echelle DOUBLE NOT NULL DEFAULT 1,
+
+    decalage DOUBLE NOT NULL DEFAULT 0,
 
     active BOOLEAN NOT NULL DEFAULT TRUE,
 

@@ -1,0 +1,736 @@
+/* ==============================
+   Module Historique
+   ============================== */
+
+#historique {
+    --historique-primary: #2563eb;
+    --historique-primary-hover: #1d4ed8;
+    --historique-text: #1e293b;
+    --historique-muted: #64748b;
+    --historique-border: #e2e8f0;
+    --historique-background: #f8fafc;
+}
+
+
+/* ==============================
+   Panneau de recherche
+   ============================== */
+
+#historique .historique-filtres {
+    margin-bottom: 24px;
+}
+
+#historique .historique-filtres h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--historique-text);
+}
+
+#historique .historique-description {
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--historique-muted);
+}
+
+
+/* ==============================
+   Formulaire de recherche
+   ============================== */
+
+#historique .historique-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: end;
+}
+
+#historique .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+}
+
+#historique .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+#historique .form-group input,
+#historique .form-group select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--historique-text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#historique .form-group input:focus,
+#historique .form-group select:focus {
+    border-color: var(--historique-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+#historique .form-group select,
+#historique input[type="datetime-local"] {
+    cursor: pointer;
+}
+
+#historique input[type="datetime-local"]
+::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.65;
+}
+
+
+/* ==============================
+   Boutons de recherche et d'export
+   ============================== */
+
+#historique .historique-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+#historique .historique-btn-primary,
+#historique .historique-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Bouton Rechercher */
+
+#historique .historique-btn-primary {
+    min-width: 140px;
+    border: 1px solid var(--historique-primary);
+    background: var(--historique-primary);
+    color: #ffffff;
+}
+
+#historique .historique-btn-primary:hover:not(:disabled) {
+    background: var(--historique-primary-hover);
+    border-color: var(--historique-primary-hover);
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.18);
+}
+
+
+/* Bouton Exporter CSV */
+
+#historique .historique-btn-secondary {
+    min-width: 140px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+#historique .historique-btn-secondary:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: var(--historique-primary);
+    color: var(--historique-primary);
+}
+
+
+/* Boutons désactivés */
+
+#historique .historique-btn-primary:disabled,
+#historique .historique-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+
+/* Navigation au clavier */
+
+#historique button:focus-visible,
+#historique select:focus-visible {
+    outline: 2px solid var(--historique-primary);
+    outline-offset: 3px;
+}
+
+
+/* ==============================
+   Messages d'information
+   ============================== */
+
+#historique .historique-message {
+    margin-top: 18px;
+    padding: 12px 16px;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+
+/* Message de succès */
+
+#historique .historique-message.success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #15803d;
+}
+
+
+/* Message d'erreur */
+
+#historique .historique-message.error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+
+/* Message d'avertissement */
+
+#historique .historique-message.warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+
+/* ==============================
+   État initial / absence de données
+   ============================== */
+
+#historique .historique-etat-vide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    padding: 32px 24px;
+    text-align: center;
+}
+
+#historique .historique-etat-vide h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 600;
+    color: #475569;
+}
+
+#historique .historique-etat-vide p {
+    max-width: 420px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #94a3b8;
+}
+
+
+/* ==============================
+   Conteneur des résultats
+   ============================== */
+
+#historique #historique-resultats {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+
+/* ==============================
+   Cartes statistiques
+   ============================== */
+
+#historique .historique-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+#historique .historique-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 125px;
+    padding: 20px;
+    border: 1px solid var(--historique-border);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+#historique .historique-stat-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--historique-muted);
+}
+
+#historique .historique-stat-value {
+    display: block;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--historique-text);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+#historique .historique-stat-description {
+    margin-top: auto;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #94a3b8;
+}
+
+
+/* ==============================
+   En-tête des panneaux
+   ============================== */
+
+#historique .historique-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+#historique .historique-panel-header h2 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--historique-text);
+}
+
+#historique .historique-panel-header p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--historique-muted);
+}
+
+
+/* ==============================
+   Graphique historique
+   ============================== */
+
+#historique .historique-graphique-panel {
+    min-width: 0;
+    margin: 0;
+}
+
+#historique .historique-chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 340px;
+    min-width: 0;
+}
+
+#historique .historique-chart-wrapper canvas {
+    display: block;
+    max-width: 100%;
+}
+
+#historique .historique-info-graphique {
+    margin: 16px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--historique-muted);
+}
+
+
+/* ==============================
+   Indicateur d'agrégation
+   ============================== */
+
+#historique .historique-aggregation {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==============================
+   Sélection du nombre de mesures
+   ============================== */
+
+#historique .historique-page-size {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#historique .historique-page-size label {
+    font-size: 13px;
+    color: var(--historique-muted);
+    white-space: nowrap;
+}
+
+#historique .historique-page-size select {
+    min-width: 75px;
+    height: 36px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+}
+
+#historique .historique-page-size select:focus {
+    border-color: var(--historique-primary);
+}
+
+
+/* ==============================
+   Tableau des mesures
+   ============================== */
+
+#historique .historique-table-panel {
+    min-width: 0;
+    margin: 0;
+}
+
+#historique .historique-table-wrapper {
+    width: 100%;
+    max-height: 560px;
+    overflow: auto;
+    border: 1px solid var(--historique-border);
+    border-radius: 9px;
+}
+
+#historique .historique-table {
+    width: 100%;
+    min-width: 550px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    text-align: left;
+}
+
+
+/* En-tête du tableau */
+
+#historique .historique-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--historique-border);
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* Cellules du tableau */
+
+#historique .historique-table tbody td {
+    padding: 13px 18px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: middle;
+}
+
+#historique .historique-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* Alternance des lignes */
+
+#historique .historique-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+#historique .historique-table tbody tr:hover {
+    background: #eff6ff;
+}
+
+
+/* Colonne Horodatage */
+
+#historique .historique-table tbody td:nth-child(1) {
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+
+/* Colonne Variable */
+
+#historique .historique-table tbody td:nth-child(2) {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+
+/* Colonne Valeur */
+
+#historique .historique-table th:nth-child(3),
+#historique .historique-table td:nth-child(3) {
+    text-align: right;
+}
+
+#historique .historique-table tbody td:nth-child(3) {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--historique-text);
+}
+
+
+/* Colonne Unité */
+
+#historique .historique-table th:nth-child(4),
+#historique .historique-table td:nth-child(4) {
+    text-align: center;
+}
+
+#historique .historique-table tbody td:nth-child(4) {
+    color: var(--historique-muted);
+}
+
+
+/* Tableau sans données */
+
+#historique .historique-table td[colspan] {
+    padding: 40px 20px;
+    text-align: center;
+    color: #94a3b8;
+    font-weight: 400;
+    white-space: normal;
+}
+
+
+/* ==============================
+   Pagination
+   ============================== */
+
+#historique .historique-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+#historique #historique-pagination-info {
+    font-size: 13px;
+    color: var(--historique-muted);
+}
+
+#historique .historique-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#historique .historique-pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--historique-border);
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+#historique .historique-pagination-btn:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: var(--historique-primary);
+    color: var(--historique-primary);
+}
+
+#historique .historique-pagination-btn:disabled {
+    background: #f8fafc;
+    color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+#historique #historique-page-actuelle {
+    min-width: 95px;
+    padding: 0 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: #475569;
+    white-space: nowrap;
+}
+
+
+/* ==============================
+   Gestion de la visibilité
+   ============================== */
+
+#historique [hidden] {
+    display: none !important;
+}
+
+
+/* ==============================
+   Adaptation aux écrans moyens
+   ============================== */
+
+@media (max-width: 1200px) {
+
+    #historique .historique-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #historique .historique-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #historique .historique-form-grid .form-group:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+
+/* ==============================
+   Adaptation aux tablettes
+   ============================== */
+
+@media (max-width: 900px) {
+
+    #historique .historique-chart-wrapper {
+        height: 300px;
+    }
+
+    #historique .historique-stat-card {
+        min-height: 110px;
+        padding: 16px;
+    }
+
+    #historique .historique-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+
+/* ==============================
+   Adaptation aux petits écrans
+   ============================== */
+
+@media (max-width: 600px) {
+
+    #historique .historique-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    #historique .historique-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #historique .historique-btn-primary,
+    #historique .historique-btn-secondary {
+        width: 100%;
+    }
+
+    #historique .historique-stats-grid {
+        gap: 12px;
+    }
+
+    #historique .historique-stat-card {
+        min-height: 100px;
+        padding: 14px;
+    }
+
+    #historique .historique-stat-value {
+        font-size: 21px;
+    }
+
+    #historique .historique-stat-description {
+        font-size: 11px;
+    }
+
+    #historique .historique-chart-wrapper {
+        height: 260px;
+    }
+
+    #historique .historique-panel-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #historique .historique-pagination {
+        align-items: center;
+    }
+
+    #historique .historique-pagination-controls {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+}
+
+
+/* ==============================
+   Réduction des animations
+   ============================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #historique *,
+    #historique *::before,
+    #historique *::after {
+        transition: none !important;
+    }
+}

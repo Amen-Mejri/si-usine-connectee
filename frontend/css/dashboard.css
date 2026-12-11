@@ -1,4 +1,3 @@
-
 /* ==============================
    Configuration générale
    ============================== */
@@ -43,6 +42,7 @@ button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
 
 /* ==============================
    Menu latéral
@@ -138,6 +138,7 @@ button:disabled {
   gap: 6px;
 }
 
+
 /* ==============================
    En-tête et espace principal
    ============================== */
@@ -198,6 +199,7 @@ button:disabled {
   padding: 30px;
 }
 
+
 /* ==============================
    Navigation entre les pages
    ============================== */
@@ -223,6 +225,7 @@ button:disabled {
   color: var(--muted);
   font-size: 14px;
 }
+
 
 /* ==============================
    Indicateurs du tableau de bord
@@ -266,6 +269,7 @@ button:disabled {
   color: var(--muted);
 }
 
+
 /* ==============================
    Panneaux de supervision
    ============================== */
@@ -306,6 +310,7 @@ button:disabled {
   font-size: 17px;
   margin-bottom: 10px;
 }
+
 
 /* ==============================
    Supervision en temps réel
@@ -396,6 +401,7 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+
 /* ==============================
    Grille des graphiques
    ============================== */
@@ -411,6 +417,7 @@ button:disabled {
   grid-column: 1 / -1;
   margin-top: 0;
 }
+
 
 /* ==============================
    Carte d'une variable
@@ -478,6 +485,7 @@ button:disabled {
   font-size: 12px;
   color: var(--muted);
   margin-bottom: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Zone réservée à Chart.js */
@@ -494,7 +502,59 @@ button:disabled {
   display: block;
 }
 
-/* Informations complémentaires */
+
+/* ==============================
+   Statistiques des graphiques
+   ============================== */
+
+.chart-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 0;
+}
+
+.chart-stat-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  text-align: center;
+  min-width: 0;
+}
+
+/* Séparation des indicateurs */
+
+.chart-stat-item + .chart-stat-item {
+  border-left: 1px solid var(--border);
+}
+
+.chart-stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.chart-stat-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+
+/* ==============================
+   Informations complémentaires
+   ============================== */
 
 .chart-card-footer {
   display: flex;
@@ -543,7 +603,9 @@ button:disabled {
   font-size: 13px;
   padding: 12px;
   margin-top: 12px;
+  overflow-wrap: anywhere;
 }
+
 
 /* ==============================
    Formulaire de configuration
@@ -584,6 +646,14 @@ button:disabled {
 .form-group select:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Informations d'aide du formulaire */
+
+.form-group small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .checkbox-group {
@@ -648,6 +718,7 @@ button:disabled {
   color: #dc2626 !important;
 }
 
+
 /* ==============================
    Tableau des variables
    ============================== */
@@ -688,6 +759,7 @@ button:disabled {
   color: var(--muted);
   padding: 35px !important;
 }
+
 
 /* ==============================
    États des variables
@@ -733,6 +805,7 @@ button:disabled {
   font-weight: 500;
 }
 
+
 /* ==============================
    Boutons d'action
    ============================== */
@@ -766,23 +839,247 @@ button:disabled {
   background: #fee2e2;
 }
 
+
+/* ==============================
+   Surveillance des communications
+   ============================== */
+
+.communications-container {
+  margin-top: 20px;
+  min-width: 0;
+}
+
+.communication-description {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* Résumé des états de communication */
+
+.communication-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.communication-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.communication-summary-item strong {
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.communication-summary-item span {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.communication-summary-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.communication-summary-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.communication-summary-warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.communication-summary-inactive {
+  background: #f8fafc;
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+
+/* ==============================
+   Grille des cartes de communication
+   ============================== */
+
+.communications-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.communication-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 4px solid #94a3b8;
+  border-radius: 9px;
+  padding: 20px;
+  min-width: 0;
+}
+
+/* Couleur selon l'état de communication */
+
+.communication-card[data-statut="connecte"] {
+  border-left-color: var(--success);
+}
+
+.communication-card[data-statut="erreur"] {
+  border-left-color: var(--danger);
+}
+
+.communication-card[data-statut="en_attente"] {
+  border-left-color: var(--warning);
+}
+
+.communication-card[data-statut="inactif"] {
+  border-left-color: #94a3b8;
+}
+
+/* En-tête de la carte */
+
+.communication-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.communication-title {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.communication-address {
+  font-size: 13px;
+  color: var(--muted);
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+/* Informations de communication */
+
+.communication-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.communication-information {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.communication-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.communication-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Erreurs de communication */
+
+.communication-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 7px;
+  padding: 12px;
+  margin-top: 18px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.communication-error strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* Erreurs de stockage */
+
+.communication-storage-error {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  border-radius: 7px;
+  padding: 12px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.communication-storage-error strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* Dernière actualisation */
+
+.communication-refresh {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+
 /* ==============================
    Adaptation aux petits écrans
    ============================== */
 
 @media (max-width: 1200px) {
+
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .communications-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
+
 @media (max-width: 1050px) {
+
   .charts-grid {
     grid-template-columns: 1fr;
   }
 }
 
+
 @media (max-width: 800px) {
+
   .sidebar {
     position: relative;
     width: 100%;
@@ -818,7 +1115,9 @@ button:disabled {
   }
 }
 
+
 @media (max-width: 700px) {
+
   .form-grid {
     grid-template-columns: 1fr;
   }
@@ -826,9 +1125,15 @@ button:disabled {
   .form-actions {
     flex-wrap: wrap;
   }
+
+  .communication-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
+
 @media (max-width: 480px) {
+
   .stats-grid {
     grid-template-columns: 1fr;
   }
@@ -857,14 +1162,43 @@ button:disabled {
     flex-wrap: wrap;
   }
 
+  .chart-statistics {
+    gap: 0;
+  }
+
+  .chart-stat-item {
+    min-width: 0;
+  }
+
+  .chart-stat-value {
+    overflow-wrap: anywhere;
+  }
+
   .topbar {
     padding: 18px;
   }
+
+  .communication-card {
+    padding: 15px;
+  }
+
+  .communication-details {
+    grid-template-columns: 1fr;
+  }
+
+  .communication-refresh {
+    text-align: left;
+  }
 }
 
-/* Réduction des animations selon les préférences utilisateur */
+
+/* ==============================
+   Réduction des animations
+   selon les préférences utilisateur
+   ============================== */
 
 @media (prefers-reduced-motion: reduce) {
+
   .live-indicator.active {
     animation: none;
   }
