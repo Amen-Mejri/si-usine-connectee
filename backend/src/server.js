@@ -4,6 +4,8 @@ const session = require("express-session");
 const pool = require("./config/database");
 const authRoutes = require("./routes/authRoutes");
 const variableRoutes = require("./routes/variableRoutes");
+const { demarrerAcquisition } = require("./services/acquisitionService");
+const mesureRoutes = require("./routes/mesureRoutes");
 
 const app = express();
 const PORT = 3000;
@@ -33,6 +35,7 @@ app.use(
 // Routes d'authentification
 app.use("/api/auth", authRoutes);
 app.use("/api/variables", variableRoutes);
+app.use("/api/mesures", mesureRoutes);
 
 // Fichiers du frontend
 app.use(express.static(path.join(__dirname, "../../frontend")));
@@ -75,5 +78,10 @@ app.use((error, req, res, next) => {
 
 // Démarrage du serveur
 app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+
+    console.log(
+        `Server running at http://localhost:${PORT}`
+    );
+
+    demarrerAcquisition();
 });
