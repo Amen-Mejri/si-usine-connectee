@@ -1,0 +1,412 @@
+<!-- En-tête de la page -->
+
+<div class="section-heading">
+    <h2>Historique des données</h2>
+
+    <p>
+        Consultation, analyse et export des mesures
+        enregistrées.
+    </p>
+</div>
+
+
+<!-- Filtres de recherche -->
+
+<div class="panel historique-filtres">
+
+    <h2>Paramètres de recherche</h2>
+
+    <p class="historique-description">
+        Sélectionnez une variable et une période
+        pour consulter les mesures enregistrées.
+    </p>
+
+    <form id="historique-form">
+
+        <div class="historique-form-grid">
+
+            <div class="form-group">
+
+                <label for="historique-variable">
+                    Variable à consulter
+                </label>
+
+                <select
+                    id="historique-variable"
+                    required
+                >
+                    <option value="">
+                        Sélectionner une variable
+                    </option>
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="historique-debut">
+                    Date de début
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="historique-debut"
+                    required
+                >
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="historique-fin">
+                    Date de fin
+                </label>
+
+                <input
+                    type="datetime-local"
+                    id="historique-fin"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- Actions de recherche et d'export -->
+
+        <div class="historique-actions">
+
+            <button
+                type="submit"
+                id="historique-rechercher"
+                class="historique-btn-primary"
+            >
+                Rechercher
+            </button>
+
+            <button
+                type="button"
+                id="historique-exporter"
+                class="historique-btn-secondary"
+                disabled
+            >
+                Exporter CSV
+            </button>
+
+        </div>
+
+        <div
+            id="historique-message"
+            class="historique-message"
+            role="status"
+            hidden
+        ></div>
+
+    </form>
+
+</div>
+
+
+<!-- Message initial -->
+
+<div
+    id="historique-etat-vide"
+    class="panel historique-etat-vide"
+>
+
+    <h3>Aucune recherche effectuée</h3>
+
+    <p>
+        Sélectionnez une variable et une période
+        pour afficher son historique.
+    </p>
+
+</div>
+
+
+<!-- Résultats de la recherche -->
+
+<div id="historique-resultats" hidden>
+
+
+    <!-- Indicateurs statistiques -->
+
+    <div class="historique-stats-grid">
+
+        <article class="historique-stat-card">
+
+            <span class="historique-stat-label">
+                Mesures enregistrées
+            </span>
+
+            <strong
+                id="historique-total"
+                class="historique-stat-value"
+            >
+                —
+            </strong>
+
+            <span class="historique-stat-description">
+                Sur la période sélectionnée
+            </span>
+
+        </article>
+
+
+        <article class="historique-stat-card">
+
+            <span class="historique-stat-label">
+                Minimum
+            </span>
+
+            <strong
+                id="historique-minimum"
+                class="historique-stat-value"
+            >
+                —
+            </strong>
+
+            <span class="historique-stat-description">
+                Valeur minimale enregistrée
+            </span>
+
+        </article>
+
+
+        <article class="historique-stat-card">
+
+            <span class="historique-stat-label">
+                Moyenne
+            </span>
+
+            <strong
+                id="historique-moyenne"
+                class="historique-stat-value"
+            >
+                —
+            </strong>
+
+            <span class="historique-stat-description">
+                Moyenne des mesures
+            </span>
+
+        </article>
+
+
+        <article class="historique-stat-card">
+
+            <span class="historique-stat-label">
+                Maximum
+            </span>
+
+            <strong
+                id="historique-maximum"
+                class="historique-stat-value"
+            >
+                —
+            </strong>
+
+            <span class="historique-stat-description">
+                Valeur maximale enregistrée
+            </span>
+
+        </article>
+
+    </div>
+
+
+    <!-- Graphique historique -->
+
+    <div class="panel historique-graphique-panel">
+
+        <div class="historique-panel-header">
+
+            <div>
+
+                <h2 id="historique-titre-graphique">
+                    Évolution de la variable
+                </h2>
+
+                <p id="historique-periode">
+                    —
+                </p>
+
+            </div>
+
+            <span
+                id="historique-aggregation"
+                class="historique-aggregation"
+                hidden
+            >
+                Données agrégées
+            </span>
+
+        </div>
+
+        <div class="historique-chart-wrapper">
+
+            <canvas
+                id="historique-chart"
+                role="img"
+                aria-label="Graphique historique des mesures"
+            ></canvas>
+
+        </div>
+
+        <p
+            id="historique-info-graphique"
+            class="historique-info-graphique"
+        ></p>
+
+    </div>
+
+
+    <!-- Tableau des mesures -->
+
+    <div class="panel historique-table-panel">
+
+        <div class="historique-panel-header">
+
+            <div>
+
+                <h2>Mesures enregistrées</h2>
+
+                <p>
+                    Consultation détaillée des données
+                    historiques.
+                </p>
+
+            </div>
+
+            <div class="historique-page-size">
+
+                <label for="historique-limite">
+                    Mesures par page
+                </label>
+
+                <select id="historique-limite">
+
+                    <option value="25">25</option>
+
+                    <option value="50" selected>
+                        50
+                    </option>
+
+                    <option value="100">100</option>
+
+                    <option value="250">250</option>
+
+                    <option value="500">500</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- Tableau -->
+
+        <div class="historique-table-wrapper">
+
+            <table class="historique-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Horodatage</th>
+
+                        <th>Variable</th>
+
+                        <th>Valeur</th>
+
+                        <th>Unité</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="historique-table-body">
+
+                    <tr>
+
+                        <td colspan="4">
+                            Aucune mesure disponible.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Pagination -->
+
+        <div class="historique-pagination">
+
+            <span id="historique-pagination-info">
+                0 mesure
+            </span>
+
+            <div class="historique-pagination-controls">
+
+                <button
+                    type="button"
+                    id="historique-premiere-page"
+                    class="historique-pagination-btn"
+                    title="Première page"
+                    aria-label="Première page"
+                    disabled
+                >
+                    &laquo;
+                </button>
+
+                <button
+                    type="button"
+                    id="historique-page-precedente"
+                    class="historique-pagination-btn"
+                    title="Page précédente"
+                    aria-label="Page précédente"
+                    disabled
+                >
+                    &lsaquo;
+                </button>
+
+                <span id="historique-page-actuelle">
+                    Page 1 / 1
+                </span>
+
+                <button
+                    type="button"
+                    id="historique-page-suivante"
+                    class="historique-pagination-btn"
+                    title="Page suivante"
+                    aria-label="Page suivante"
+                    disabled
+                >
+                    &rsaquo;
+                </button>
+
+                <button
+                    type="button"
+                    id="historique-derniere-page"
+                    class="historique-pagination-btn"
+                    title="Dernière page"
+                    aria-label="Dernière page"
+                    disabled
+                >
+                    &raquo;
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

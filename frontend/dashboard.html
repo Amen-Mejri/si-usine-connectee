@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="fr">
   <head>
@@ -7,16 +6,18 @@
 
     <title>Tableau de bord | SI de l'Usine Connectée</title>
 
+    <!-- Feuilles de style -->
     <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/historique.css" />
 
-    <!-- Bibliothèque de visualisation des données -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"
-      defer
-    ></script>
+    <!-- Bibliothèque de visualisation des données (locale) -->
+    <script src="libs/chart.umd.min.js" defer></script>
 
+    <!-- Modules JavaScript -->
     <script src="js/dashboard.js" defer></script>
     <script src="js/supervision.js" defer></script>
+    <script src="js/communications.js" defer></script>
+    <script src="js/historique.js" defer></script>
   </head>
 
   <body>
@@ -241,8 +242,8 @@
             <h2 id="form-title">Ajouter une variable</h2>
 
             <p>
-              Renseignez les paramètres de communication et
-              d'acquisition de la variable.
+              Renseignez les paramètres de communication,
+              d'acquisition et de conversion de la variable.
             </p>
 
             <form id="variable-form">
@@ -403,7 +404,58 @@
 
                 </div>
 
+                <!-- Facteur d'échelle -->
+                <div class="form-group">
+
+                  <label for="facteur-echelle">
+                    Facteur d'échelle
+                  </label>
+
+                  <input
+                    type="number"
+                    id="facteur-echelle"
+                    value="1"
+                    step="any"
+                    placeholder="Ex : 0.01"
+                    required
+                  />
+
+                  <small>
+                    Coefficient multiplicateur de la valeur brute.
+                  </small>
+
+                </div>
+
+                <!-- Décalage de la valeur -->
+                <div class="form-group">
+
+                  <label for="decalage">
+                    Décalage
+                  </label>
+
+                  <input
+                    type="number"
+                    id="decalage"
+                    value="0"
+                    step="any"
+                    placeholder="Ex : -5"
+                    required
+                  />
+
+                  <small>
+                    Correction ajoutée après la multiplication.
+                  </small>
+
+                </div>
+
               </div>
+
+              <!-- Information sur la conversion -->
+              <p>
+                <strong>Conversion :</strong>
+                Valeur physique = Valeur brute × Facteur d'échelle
+                + Décalage.
+              </p>
 
               <!-- Activation de l'acquisition -->
               <div class="checkbox-group">
@@ -499,25 +551,8 @@
 
         <section id="historique" class="page">
 
-          <div class="section-heading">
-
-            <h2>Historique des données</h2>
-
-            <p>
-              Consultation et export des mesures enregistrées.
-            </p>
-
-          </div>
-
-          <div class="panel">
-
-            <h2>Recherche des mesures</h2>
-
-            <div class="empty-state">
-              Le module d'historisation sera intégré prochainement.
-            </div>
-
-          </div>
+          <!-- Contenu chargé dynamiquement depuis
+               historique.html par historique.js -->
 
         </section>
 

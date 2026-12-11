@@ -1,9 +1,16 @@
 
 const pool = require("../config/database");
-const { lireVariable } = require("./modbusService");
+
+const {
+    lireVariable,
+    nettoyerConnexions
+} = require("./modbusService");
 
 // Liste des tâches d'acquisition actives
 const taches = new Map();
+
+// États de communication des variables
+const etatsCommunication = new Map();
 
 // Intervalle de synchronisation des configurations
 const INTERVALLE_SYNCHRONISATION = 2000;
@@ -13,27 +20,124 @@ let timerSynchronisation = null;
 
 
 /* ==============================
+   Initialisation de l'état
+   de communication
+   ============================== */
+
+function initialiserEtatCommunication(variable) {
+
+    const etat = {
+        variable_id: variable.id,
+        statut: "en_attente",
+        derniere_tentative: null,
+        derniere_reussite: null,
+        derniere_erreur: null,
+        erreurs_consecutives: 0,
+        total_erreurs: 0,
+        erreur_stockage: null
+    };
+
+    etatsCommunication.set(variable.id, etat);
+
+    return etat;
+}
+
+
+/* ==============================
+   Consultation des états
+   de communication
+   ============================== */
+
+function obtenirEtatCommunication(id) {
+
+    const etat = etatsCommunication.get(Number(id));
+
+    return etat ? { ...etat } : null;
+}
+
+
+/* ==============================
    Acquisition d'une mesure
    ============================== */
 
 async function enregistrerMesure(variable, tache) {
 
+    const etat = tache.etat;
+
+    let valeur;
+
+    etat.derniere_tentative = new Date().toISOString();
+
+    /* Lecture Modbus */
+
     try {
 
-        // Lecture de la valeur Modbus
-        const valeur = await lireVariable(variable);
+        // Lecture via une connexion TCP persistante
+        // et conversion en valeur physique
 
-        // Vérifier que la tâche est toujours active
+        valeur = await lireVariable(variable);
+
         if (tache.arretee) {
             return;
         }
 
-        // Enregistrement dans MariaDB
+        if (!Number.isFinite(valeur)) {
+            throw new Error("Valeur Modbus invalide.");
+        }
+
+        // Communication réussie
+        etat.statut = "connecte";
+
+        etat.derniere_reussite =
+            new Date().toISOString();
+
+        etat.derniere_erreur = null;
+
+        etat.erreurs_consecutives = 0;
+
+    } catch (error) {
+
+        if (tache.arretee) {
+            return;
+        }
+
+        // Erreur de communication Modbus
+        etat.statut = "erreur";
+
+        etat.derniere_erreur = error.message;
+
+        etat.erreurs_consecutives++;
+
+        etat.total_erreurs++;
+
+        console.error(
+            `[Modbus] ${variable.nom} :`,
+            error.message
+        );
+
+        return;
+    }
+
+    /* Enregistrement dans MariaDB */
+
+    try {
+
+        if (tache.arretee) {
+            return;
+        }
+
+        // Enregistrement de la valeur physique convertie
         await pool.query(
             `INSERT INTO mesures (variable_id, valeur)
              VALUES (?, ?)`,
             [variable.id, valeur]
         );
+
+        if (tache.arretee) {
+            return;
+        }
+
+        etat.erreur_stockage = null;
 
         console.log(
             `[Acquisition] ${variable.nom} : ` +
@@ -42,12 +146,19 @@ async function enregistrerMesure(variable, tache) {
 
     } catch (error) {
 
-        if (!tache.arretee) {
-            console.error(
-                `[Acquisition] ${variable.nom} :`,
-                error.message
-            );
+        if (tache.arretee) {
+            return;
         }
+
+        // Une erreur SQL ne signifie pas
+        // que l'automate est déconnecté
+
+        etat.erreur_stockage = error.message;
+
+        console.error(
+            `[Stockage] ${variable.nom} :`,
+            error.message
+        );
     }
 }
 
@@ -58,10 +169,13 @@ async function enregistrerMesure(variable, tache) {
 
 function demarrerTache(variable) {
 
+    const etat = initialiserEtatCommunication(variable);
+
     const tache = {
         configuration: variable,
         timer: null,
-        arretee: false
+        arretee: false,
+        etat
     };
 
     taches.set(variable.id, tache);
@@ -115,7 +229,14 @@ function arreterTache(id) {
 
     clearTimeout(tache.timer);
 
+    tache.etat.statut = "inactif";
+
+    tache.etat.erreurs_consecutives = 0;
+
     taches.delete(id);
+
+    // La connexion TCP n'est pas fermée ici,
+    // car elle peut être utilisée par d'autres variables.
 
     console.log(
         `[Acquisition] Tâche arrêtée : ` +
@@ -130,6 +251,9 @@ function arreterTache(id) {
 
 function configurationModifiee(ancienne, nouvelle) {
 
+    // Détection des modifications de configuration,
+    // y compris les paramètres de conversion
+
     const champs = [
         "nom",
         "adresse_ip",
@@ -138,7 +262,9 @@ function configurationModifiee(ancienne, nouvelle) {
         "type_registre",
         "adresse_registre",
         "frequence",
-        "unite"
+        "unite",
+        "facteur_echelle",
+        "decalage"
     ];
 
     return champs.some(
@@ -161,14 +287,20 @@ async function synchroniserVariables() {
 
     try {
 
-        // Récupération des variables actives
+        // Récupération des variables configurées
         const variables = await pool.query(
-            `SELECT *
-             FROM variables
-             WHERE active = TRUE`
+            `SELECT * FROM variables`
+        );
+
+        const variablesActives = variables.filter(
+            variable => Boolean(variable.active)
         );
 
         const idsActifs = new Set(
+            variablesActives.map(variable => variable.id)
+        );
+
+        const idsExistants = new Set(
             variables.map(variable => variable.id)
         );
 
@@ -180,8 +312,35 @@ async function synchroniserVariables() {
             }
         }
 
-        // Ajouter ou actualiser les tâches
+        // Supprimer les états des variables supprimées
+        for (const id of etatsCommunication.keys()) {
+
+            if (!idsExistants.has(id)) {
+                etatsCommunication.delete(id);
+            }
+        }
+
+        // Initialiser les variables inactives
         for (const variable of variables) {
+
+            if (!variable.active) {
+
+                let etat = etatsCommunication.get(
+                    variable.id
+                );
+
+                if (!etat) {
+                    etat = initialiserEtatCommunication(
+                        variable
+                    );
+                }
+
+                etat.statut = "inactif";
+            }
+        }
+
+        // Ajouter ou actualiser les tâches
+        for (const variable of variablesActives) {
 
             const tache = taches.get(variable.id);
 
@@ -196,11 +355,25 @@ async function synchroniserVariables() {
                 )
             ) {
 
+                // Redémarrer uniquement la tâche modifiée
                 arreterTache(variable.id);
 
                 demarrerTache(variable);
             }
         }
+
+        /* ==============================
+           Nettoyage des connexions TCP
+           inutilisées
+           ============================== */
+
+        // Fermer uniquement les connexions qui ne sont
+        // utilisées par aucune variable active.
+        //
+        // Les connexions partagées restent ouvertes
+        // tant qu'au moins une variable les utilise.
+
+        await nettoyerConnexions(variablesActives);
 
     } catch (error) {
 
@@ -238,5 +411,6 @@ function demarrerAcquisition() {
 
 
 module.exports = {
-    demarrerAcquisition
+    demarrerAcquisition,
+    obtenirEtatCommunication
 };

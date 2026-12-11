@@ -40,7 +40,9 @@ const titresPages = {
    ============================== */
 
 async function chargerUtilisateur() {
+
     try {
+
         const response = await fetch("/api/auth/me");
 
         if (!response.ok) {
@@ -66,6 +68,7 @@ async function chargerUtilisateur() {
         await chargerVariables();
 
     } catch (error) {
+
         console.error(
             "Erreur de vérification de session :",
             error
@@ -117,6 +120,7 @@ function afficherPage(nomPage) {
 }
 
 navLinks.forEach((link) => {
+
     link.addEventListener("click", () => {
         afficherPage(link.dataset.page);
     });
@@ -132,6 +136,7 @@ logoutButton.addEventListener("click", async () => {
     logoutButton.disabled = true;
 
     try {
+
         const response = await fetch("/api/auth/logout", {
             method: "POST"
         });
@@ -143,6 +148,7 @@ logoutButton.addEventListener("click", async () => {
         window.location.replace("/");
 
     } catch (error) {
+
         console.error("Erreur de déconnexion :", error);
 
         alert(
@@ -172,7 +178,9 @@ async function requeteAPI(url, options = {}) {
 
     // Redirection si la session a expiré
     if (response.status === 401) {
+
         window.location.replace("/");
+
         throw new Error("Session expirée.");
     }
 
@@ -180,6 +188,7 @@ async function requeteAPI(url, options = {}) {
 
     // Gestion des erreurs du serveur
     if (!response.ok) {
+
         throw new Error(
             data?.message || `Erreur HTTP ${response.status}`
         );
@@ -281,6 +290,15 @@ function recupererFormulaire() {
 
         unite: document.getElementById("unite").value.trim(),
 
+        // Paramètres de conversion de la valeur brute
+        facteur_echelle: document.getElementById(
+            "facteur-echelle"
+        ).valueAsNumber,
+
+        decalage: document.getElementById(
+            "decalage"
+        ).valueAsNumber,
+
         active: document.getElementById(
             "variable-active"
         ).checked
@@ -306,6 +324,10 @@ function reinitialiserFormulaire() {
     variableForm.reset();
 
     document.getElementById("variable-id").value = "";
+
+    // Paramètres de conversion par défaut
+    document.getElementById("facteur-echelle").value = "1";
+    document.getElementById("decalage").value = "0";
 
     document.getElementById("form-title").textContent =
         "Ajouter une variable";
@@ -338,6 +360,27 @@ variableForm.addEventListener("submit", async (event) => {
 
         afficherMessage(
             "Veuillez remplir les champs obligatoires.",
+            "error"
+        );
+
+        return;
+    }
+
+    // Vérification des paramètres de conversion
+    if (!Number.isFinite(variable.facteur_echelle)) {
+
+        afficherMessage(
+            "Le facteur d'échelle est invalide.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!Number.isFinite(variable.decalage)) {
+
+        afficherMessage(
+            "Le décalage est invalide.",
             "error"
         );
 
@@ -529,6 +572,13 @@ function modifierVariable(id) {
     document.getElementById("unite").value =
         variable.unite ?? "";
 
+    // Charger les paramètres de conversion
+    document.getElementById("facteur-echelle").value =
+        variable.facteur_echelle ?? 1;
+
+    document.getElementById("decalage").value =
+        variable.decalage ?? 0;
+
     document.getElementById("variable-active").checked =
         variable.active;
 
@@ -606,8 +656,8 @@ function actualiserIndicateurs() {
     document.getElementById("total-variables").textContent =
         variables.length;
 
-    // Les autres indicateurs seront renseignés
-    // après l'intégration de Modbus et de MariaDB.
+    // Les autres indicateurs sont actualisés
+    // par le module de supervision.
 }
 
 
@@ -628,4 +678,3 @@ cancelVariable.addEventListener("click", () => {
    ============================== */
 
 chargerUtilisateur();
-  
