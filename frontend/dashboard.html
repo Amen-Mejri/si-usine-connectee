@@ -9,6 +9,7 @@
     <!-- Feuilles de style -->
     <link rel="stylesheet" href="css/dashboard.css" />
     <link rel="stylesheet" href="css/historique.css" />
+    <link rel="stylesheet" href="css/administration.css" />
 
     <!-- Bibliothèque de visualisation des données (locale) -->
     <script src="libs/chart.umd.min.js" defer></script>
@@ -18,23 +19,29 @@
     <script src="js/supervision.js" defer></script>
     <script src="js/communications.js" defer></script>
     <script src="js/historique.js" defer></script>
+    <script src="js/administration.js" defer></script>
   </head>
 
   <body>
+
     <!-- Menu latéral -->
     <aside class="sidebar">
+
       <div class="brand">
+
         <div class="brand-logo">SI</div>
 
         <div>
           <h2>Usine Connectée</h2>
           <span>Supervision industrielle</span>
         </div>
+
       </div>
 
       <p class="menu-title">MENU PRINCIPAL</p>
 
       <nav class="navigation">
+
         <button class="nav-link active" data-page="supervision">
           Tableau de bord
         </button>
@@ -55,32 +62,40 @@
         >
           Administration
         </button>
+
       </nav>
 
       <div class="sidebar-footer">
         <span>SI de l'Usine Connectée</span>
         <small>Version 1.0</small>
       </div>
+
     </aside>
+
 
     <!-- Espace principal -->
     <main class="main-content">
 
       <!-- En-tête -->
       <header class="topbar">
+
         <div>
           <h1 id="page-title">Tableau de bord</h1>
           <p>Plateforme de supervision industrielle</p>
         </div>
 
         <div class="user-area">
+
           <span id="welcome-message">Chargement...</span>
 
           <button id="logout-button" type="button">
             Se déconnecter
           </button>
+
         </div>
+
       </header>
+
 
       <div class="workspace">
 
@@ -95,10 +110,13 @@
             <p>Suivi des équipements et des données process.</p>
           </div>
 
+
           <!-- Indicateurs du tableau de bord -->
+
           <div class="stats-grid">
 
             <article class="stat-card">
+
               <span class="stat-label">
                 Variables suivies
               </span>
@@ -108,9 +126,12 @@
               <span class="stat-description">
                 Variables configurées
               </span>
+
             </article>
 
+
             <article class="stat-card">
+
               <span class="stat-label">
                 Automates configurés
               </span>
@@ -120,9 +141,12 @@
               <span class="stat-description">
                 Équipements enregistrés
               </span>
+
             </article>
 
+
             <article class="stat-card">
+
               <span class="stat-label">
                 Mesures enregistrées
               </span>
@@ -132,9 +156,12 @@
               <span class="stat-description">
                 Données historisées
               </span>
+
             </article>
 
+
             <article class="stat-card">
+
               <span class="stat-label">
                 Erreurs de communication
               </span>
@@ -144,24 +171,31 @@
               <span class="stat-description">
                 État des communications
               </span>
+
             </article>
 
           </div>
 
+
           <!-- Graphiques de supervision -->
+
           <div class="panel">
 
             <div class="supervision-header">
 
               <div>
+
                 <h2>Supervision en temps réel</h2>
 
                 <p>
                   Visualisation des variables industrielles.
                 </p>
+
               </div>
 
+
               <!-- Indicateur d'actualisation -->
+
               <div class="supervision-status">
 
                 <span
@@ -177,7 +211,9 @@
 
             </div>
 
+
             <!-- Informations sur l'actualisation -->
+
             <div class="supervision-info">
 
               <span>
@@ -190,23 +226,29 @@
 
             </div>
 
+
             <!-- Graphiques générés dynamiquement -->
+
             <div id="charts-container" class="charts-grid">
 
               <div class="empty-state">
+
                 <h3>Aucune donnée disponible</h3>
 
                 <p>
                   Les graphiques seront affichés après la
                   configuration et l'acquisition des variables.
                 </p>
+
               </div>
 
             </div>
 
           </div>
 
+
           <!-- État des communications -->
+
           <div class="panel">
 
             <h2>État des communications</h2>
@@ -222,6 +264,7 @@
 
         </section>
 
+
         <!-- ==================================
              PAGE DE CONFIGURATION
              ================================== -->
@@ -229,14 +272,18 @@
         <section id="configuration" class="page">
 
           <div class="section-heading">
+
             <h2>Configuration des variables</h2>
 
             <p>
               Paramétrage des automates et des variables à surveiller.
             </p>
+
           </div>
 
+
           <!-- Formulaire réservé aux administrateurs -->
+
           <div class="panel" id="configuration-form-panel" hidden>
 
             <h2 id="form-title">Ajouter une variable</h2>
@@ -246,14 +293,18 @@
               d'acquisition et de conversion de la variable.
             </p>
 
+
             <form id="variable-form">
 
               <!-- Identifiant utilisé lors de la modification -->
+
               <input type="hidden" id="variable-id" />
+
 
               <div class="form-grid">
 
                 <!-- Nom de la variable -->
+
                 <div class="form-group">
 
                   <label for="nom">
@@ -270,7 +321,9 @@
 
                 </div>
 
+
                 <!-- Adresse IP -->
+
                 <div class="form-group">
 
                   <label for="adresse-ip">
@@ -287,7 +340,9 @@
 
                 </div>
 
+
                 <!-- Port Modbus -->
+
                 <div class="form-group">
 
                   <label for="port">
@@ -305,7 +360,9 @@
 
                 </div>
 
+
                 <!-- Identifiant Modbus -->
+
                 <div class="form-group">
 
                   <label for="unit-id">
@@ -323,7 +380,9 @@
 
                 </div>
 
+
                 <!-- Type de registre -->
+
                 <div class="form-group">
 
                   <label for="type-registre">
@@ -352,7 +411,9 @@
 
                 </div>
 
+
                 <!-- Adresse du registre -->
+
                 <div class="form-group">
 
                   <label for="adresse-registre">
@@ -370,7 +431,9 @@
 
                 </div>
 
+
                 <!-- Fréquence d'acquisition -->
+
                 <div class="form-group">
 
                   <label for="frequence">
@@ -388,7 +451,9 @@
 
                 </div>
 
+
                 <!-- Unité de mesure -->
+
                 <div class="form-group">
 
                   <label for="unite">
@@ -404,7 +469,9 @@
 
                 </div>
 
+
                 <!-- Facteur d'échelle -->
+
                 <div class="form-group">
 
                   <label for="facteur-echelle">
@@ -426,7 +493,9 @@
 
                 </div>
 
+
                 <!-- Décalage de la valeur -->
+
                 <div class="form-group">
 
                   <label for="decalage">
@@ -450,14 +519,18 @@
 
               </div>
 
+
               <!-- Information sur la conversion -->
+
               <p>
                 <strong>Conversion :</strong>
                 Valeur physique = Valeur brute × Facteur d'échelle
                 + Décalage.
               </p>
 
+
               <!-- Activation de l'acquisition -->
+
               <div class="checkbox-group">
 
                 <input
@@ -472,7 +545,9 @@
 
               </div>
 
+
               <!-- Boutons du formulaire -->
+
               <div class="form-actions">
 
                 <button
@@ -493,14 +568,18 @@
 
               </div>
 
+
               <!-- Messages de confirmation ou d'erreur -->
+
               <p id="variable-message" role="status"></p>
 
             </form>
 
           </div>
 
+
           <!-- Tableau des variables configurées -->
+
           <div class="panel">
 
             <h2>Variables configurées</h2>
@@ -510,11 +589,13 @@
               paramètres de supervision.
             </p>
 
+
             <div class="table-container">
 
               <table class="data-table">
 
                 <thead>
+
                   <tr>
                     <th>Nom</th>
                     <th>Adresse IP</th>
@@ -525,14 +606,18 @@
                     <th>État</th>
                     <th>Actions</th>
                   </tr>
+
                 </thead>
+
 
                 <tbody id="variables-table-body">
 
                   <tr>
+
                     <td colspan="8" class="empty-table">
                       Aucune variable configurée.
                     </td>
+
                   </tr>
 
                 </tbody>
@@ -545,6 +630,7 @@
 
         </section>
 
+
         <!-- ==================================
              PAGE HISTORIQUE
              ================================== -->
@@ -556,32 +642,15 @@
 
         </section>
 
+
         <!-- ==================================
              PAGE ADMINISTRATION
              ================================== -->
 
         <section id="administration" class="page">
 
-          <div class="section-heading">
-
-            <h2>Administration</h2>
-
-            <p>
-              Gestion des utilisateurs et des droits d'accès.
-            </p>
-
-          </div>
-
-          <div class="panel">
-
-            <h2>Gestion des utilisateurs</h2>
-
-            <div class="empty-state">
-              Le module de gestion des utilisateurs sera
-              intégré prochainement.
-            </div>
-
-          </div>
+          <!-- Contenu chargé dynamiquement depuis
+               administration.html par administration.js -->
 
         </section>
 
@@ -590,4 +659,5 @@
     </main>
 
   </body>
+
 </html>

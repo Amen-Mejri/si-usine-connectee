@@ -1,0 +1,605 @@
+<!-- En-tête de la page Administration -->
+
+<div class="section-heading">
+    <h2>Administration</h2>
+    <p>Gestion des utilisateurs et des droits d'accès.</p>
+</div>
+
+
+<!-- Indicateurs de gestion des utilisateurs -->
+
+<div class="administration-stats-grid">
+
+    <article class="administration-stat-card">
+        <span class="administration-stat-label">
+            Total utilisateurs
+        </span>
+
+        <strong
+            id="administration-total"
+            class="administration-stat-value"
+        >
+            —
+        </strong>
+
+        <span class="administration-stat-description">
+            Comptes enregistrés
+        </span>
+    </article>
+
+
+    <article class="administration-stat-card">
+        <span class="administration-stat-label">
+            Administrateurs
+        </span>
+
+        <strong
+            id="administration-admins"
+            class="administration-stat-value"
+        >
+            —
+        </strong>
+
+        <span class="administration-stat-description">
+            Comptes avec droits administrateur
+        </span>
+    </article>
+
+
+    <article class="administration-stat-card">
+        <span class="administration-stat-label">
+            Comptes actifs
+        </span>
+
+        <strong
+            id="administration-actifs"
+            class="administration-stat-value"
+        >
+            —
+        </strong>
+
+        <span class="administration-stat-description">
+            Utilisateurs autorisés à se connecter
+        </span>
+    </article>
+
+
+    <article class="administration-stat-card">
+        <span class="administration-stat-label">
+            Comptes inactifs
+        </span>
+
+        <strong
+            id="administration-inactifs"
+            class="administration-stat-value"
+        >
+            —
+        </strong>
+
+        <span class="administration-stat-description">
+            Comptes désactivés
+        </span>
+    </article>
+
+</div>
+
+
+<!-- Formulaire de création et de modification -->
+
+<div class="panel administration-form-panel">
+
+    <div class="administration-panel-header">
+
+        <div>
+
+            <h2 id="administration-form-title">
+                Ajouter un utilisateur
+            </h2>
+
+            <p id="administration-form-description">
+                Créer un compte et définir ses droits d'accès.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <form id="administration-form">
+
+        <input
+            type="hidden"
+            id="administration-user-id"
+        />
+
+
+        <div class="administration-form-grid">
+
+
+            <!-- Nom d'utilisateur -->
+
+            <div class="form-group">
+
+                <label for="administration-username">
+                    Nom d'utilisateur
+                </label>
+
+                <input
+                    type="text"
+                    id="administration-username"
+                    placeholder="Ex : operateur1"
+                    minlength="3"
+                    maxlength="50"
+                    pattern="[a-zA-Z0-9_.\-]+"
+                    autocomplete="off"
+                    required
+                />
+
+                <small class="administration-field-help">
+                    Lettres, chiffres, points, tirets et underscores.
+                </small>
+
+            </div>
+
+
+            <!-- Mot de passe -->
+
+            <div
+                class="form-group"
+                id="administration-password-group"
+            >
+
+                <label for="administration-password">
+                    Mot de passe
+                </label>
+
+                <div class="administration-password-wrapper">
+
+                    <input
+                        type="password"
+                        id="administration-password"
+                        placeholder="8 caractères minimum"
+                        minlength="8"
+                        autocomplete="new-password"
+                        required
+                    />
+
+                    <button
+                        type="button"
+                        id="administration-toggle-password"
+                        class="administration-password-toggle"
+                        aria-label="Afficher le mot de passe"
+                        aria-pressed="false"
+                    >
+                        Afficher
+                    </button>
+
+                </div>
+
+                <small class="administration-field-help">
+                    Minimum 8 caractères et maximum 72 octets.
+                </small>
+
+            </div>
+
+
+            <!-- Rôle de l'utilisateur -->
+
+            <div class="form-group">
+
+                <label for="administration-role">
+                    Rôle
+                </label>
+
+                <select
+                    id="administration-role"
+                    required
+                >
+
+                    <option value="user">
+                        Utilisateur
+                    </option>
+
+                    <option value="admin">
+                        Administrateur
+                    </option>
+
+                </select>
+
+                <small class="administration-field-help">
+                    Définit les permissions du compte.
+                </small>
+
+            </div>
+
+
+            <!-- État du compte -->
+
+            <div class="form-group">
+
+                <label>
+                    État du compte
+                </label>
+
+                <label class="administration-checkbox">
+
+                    <input
+                        type="checkbox"
+                        id="administration-enabled"
+                        checked
+                    />
+
+                    <span>Compte actif</span>
+
+                </label>
+
+                <small class="administration-field-help">
+                    Un compte désactivé ne peut pas se connecter.
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <!-- Actions du formulaire -->
+
+        <div class="administration-form-actions">
+
+            <button
+                type="submit"
+                id="administration-save"
+                class="administration-btn-primary"
+            >
+                Ajouter l'utilisateur
+            </button>
+
+            <button
+                type="button"
+                id="administration-cancel"
+                class="administration-btn-secondary"
+            >
+                Annuler
+            </button>
+
+        </div>
+
+
+        <!-- Messages de retour -->
+
+        <div
+            id="administration-form-message"
+            class="administration-message"
+            role="status"
+            hidden
+        ></div>
+
+    </form>
+
+</div>
+
+
+<!-- Liste des utilisateurs -->
+
+<div class="panel administration-table-panel">
+
+    <div class="administration-panel-header">
+
+        <div>
+
+            <h2>Utilisateurs enregistrés</h2>
+
+            <p>
+                Consultation et gestion des comptes utilisateurs.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            id="administration-refresh"
+            class="administration-btn-secondary"
+        >
+            Actualiser
+        </button>
+
+    </div>
+
+
+    <!-- Recherche et filtres -->
+
+    <div class="administration-filters">
+
+        <div class="form-group">
+
+            <label for="administration-search">
+                Rechercher
+            </label>
+
+            <input
+                type="search"
+                id="administration-search"
+                placeholder="Rechercher un utilisateur..."
+            />
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="administration-filter-role">
+                Rôle
+            </label>
+
+            <select id="administration-filter-role">
+
+                <option value="all">
+                    Tous les rôles
+                </option>
+
+                <option value="admin">
+                    Administrateurs
+                </option>
+
+                <option value="user">
+                    Utilisateurs
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="administration-filter-status">
+                État
+            </label>
+
+            <select id="administration-filter-status">
+
+                <option value="all">
+                    Tous les états
+                </option>
+
+                <option value="active">
+                    Actifs
+                </option>
+
+                <option value="inactive">
+                    Inactifs
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- Messages de gestion des comptes -->
+
+    <div
+        id="administration-table-message"
+        class="administration-message"
+        role="status"
+        hidden
+    ></div>
+
+
+    <!-- Tableau des utilisateurs -->
+
+    <div class="administration-table-wrapper">
+
+        <table class="administration-table">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Nom d'utilisateur</th>
+                    <th>Rôle</th>
+                    <th>État</th>
+                    <th>Date de création</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="administration-table-body">
+
+                <tr>
+
+                    <td
+                        colspan="6"
+                        class="administration-table-empty"
+                    >
+                        Chargement des utilisateurs...
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Nombre d'utilisateurs affichés -->
+
+    <div class="administration-table-footer">
+
+        <span id="administration-results-count">
+            0 utilisateur
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- Fenêtre de réinitialisation du mot de passe -->
+
+<dialog
+    id="administration-password-dialog"
+    class="administration-dialog"
+    aria-labelledby="administration-password-dialog-title"
+>
+
+    <div class="administration-dialog-header">
+
+        <h2 id="administration-password-dialog-title">
+            Réinitialiser le mot de passe
+        </h2>
+
+        <p>
+            Définir un nouveau mot de passe pour
+            <strong id="administration-password-username"></strong>.
+        </p>
+
+    </div>
+
+
+    <form id="administration-password-form">
+
+        <input
+            type="hidden"
+            id="administration-password-user-id"
+        />
+
+
+        <div class="form-group">
+
+            <label for="administration-new-password">
+                Nouveau mot de passe
+            </label>
+
+            <input
+                type="password"
+                id="administration-new-password"
+                minlength="8"
+                autocomplete="new-password"
+                placeholder="8 caractères minimum"
+                required
+            />
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="administration-confirm-password">
+                Confirmer le mot de passe
+            </label>
+
+            <input
+                type="password"
+                id="administration-confirm-password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            />
+
+        </div>
+
+
+        <div
+            id="administration-password-message"
+            class="administration-message"
+            role="status"
+            hidden
+        ></div>
+
+
+        <div class="administration-dialog-actions">
+
+            <button
+                type="button"
+                id="administration-password-cancel"
+                class="administration-btn-secondary"
+            >
+                Annuler
+            </button>
+
+            <button
+                type="submit"
+                id="administration-password-save"
+                class="administration-btn-primary"
+            >
+                Réinitialiser
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- Fenêtre de confirmation de suppression -->
+
+<dialog
+    id="administration-delete-dialog"
+    class="administration-dialog"
+    aria-labelledby="administration-delete-dialog-title"
+>
+
+    <div class="administration-dialog-header">
+
+        <h2 id="administration-delete-dialog-title">
+            Supprimer un utilisateur
+        </h2>
+
+        <p>
+            Voulez-vous vraiment supprimer le compte
+            <strong id="administration-delete-username"></strong> ?
+        </p>
+
+    </div>
+
+
+    <input
+        type="hidden"
+        id="administration-delete-user-id"
+    />
+
+
+    <div class="administration-warning">
+
+        Cette action est définitive.
+        Vous pouvez également désactiver le compte
+        pour conserver ses informations.
+
+    </div>
+
+
+    <div
+        id="administration-delete-message"
+        class="administration-message"
+        role="status"
+        hidden
+    ></div>
+
+
+    <div class="administration-dialog-actions">
+
+        <button
+            type="button"
+            id="administration-delete-cancel"
+            class="administration-btn-secondary"
+        >
+            Annuler
+        </button>
+
+        <button
+            type="button"
+            id="administration-delete-confirm"
+            class="administration-btn-danger"
+        >
+            Supprimer
+        </button>
+
+    </div>
+
+</dialog>
