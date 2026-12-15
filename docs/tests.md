@@ -35,6 +35,7 @@ la sécurité des accès et le déploiement Docker.
 | Acquisition périodique | Validé |
 | Gestion des pertes de communication | Validé |
 | Maintien du fonctionnement du backend en cas d'erreur Modbus | Validé |
+| Validation sur automate réel après les dernières modifications | À effectuer |
 
 ### Exemple de mesure
 
@@ -53,7 +54,7 @@ Valeur brute : 1976
 Valeur convertie : 19.76 °C
 
 Une nouvelle vérification sur l'automate réel est à effectuer
-après les dernières modifications de sécurité.
+après les dernières modifications de sécurité et de déploiement.
 
 ## 3. Tests de sécurité
 
@@ -97,9 +98,54 @@ curl.exe -i http://localhost:8080/api/variables
 | Création du premier administrateur | Validé |
 | Conservation des données après reconstruction | Validé |
 | Accès depuis le réseau local | Validé |
+| Installation sur un deuxième ordinateur | Validé |
+| Résolution du conflit de port MariaDB | Validé |
+| Fonctionnement sans exposition du port MariaDB | Validé |
+| Vérification du déploiement corrigé sur les deux ordinateurs | Validé |
+
+### 4.1. Installation dans un environnement vierge
 
 L'installation initiale a été testée dans un environnement
 Docker isolé avec une base de données vierge.
+
+Ce test a permis de vérifier l'initialisation automatique
+des tables, la création du premier administrateur et
+l'accessibilité des différents modules de l'application.
+
+### 4.2. Validation de la portabilité
+
+Un déploiement supplémentaire a été réalisé sur un ordinateur
+d'UniLaSalle afin de vérifier la reproductibilité de
+l'installation sur une autre machine.
+
+Lors du démarrage des conteneurs, un conflit lié à
+l'utilisation du port 3306 sur la machine hôte a empêché
+le démarrage de MariaDB.
+
+### 4.3. Correction du conflit de port
+
+La solution consiste à supprimer l'exposition du port 3306
+de MariaDB sur la machine hôte dans le fichier `compose.yaml`.
+
+Le backend communique directement avec MariaDB à travers
+le réseau interne de Docker, en utilisant le nom du service
+`mariadb` et le port 3306.
+
+Cette modification présente plusieurs avantages :
+
+- Suppression de la dépendance au port 3306 de la machine hôte.
+- Amélioration de la portabilité du déploiement.
+- Réduction de l'exposition de la base de données.
+- Conservation du fonctionnement de l'application.
+
+### 4.4. Résultats après correction
+
+La configuration corrigée a été testée avec succès sur
+l'ordinateur d'UniLaSalle ainsi que sur l'ordinateur
+personnel utilisé pour le développement.
+
+Le démarrage des conteneurs et le fonctionnement de
+l'application ont été confirmés sur les deux machines.
 
 ## 5. Limitations identifiées
 
@@ -109,6 +155,8 @@ Docker isolé avec une base de données vierge.
 - Tests principalement réalisés manuellement.
 - Absence de sauvegardes automatiques.
 - Absence de tests de charge à grande échelle.
+- Accès direct à MariaDB depuis la machine hôte nécessitant
+  une configuration supplémentaire.
 
 ## 6. Conclusion
 
@@ -121,3 +169,10 @@ avec une gestion sécurisée des accès.
 
 Le déploiement Docker facilite l'installation et la
 reproductibilité de l'environnement.
+
+La validation sur deux ordinateurs différents confirme
+la portabilité du déploiement dans les environnements testés.
+
+Une dernière campagne de tests sur l'automate industriel
+réel permettra de finaliser la validation du système
+après les dernières modifications.
