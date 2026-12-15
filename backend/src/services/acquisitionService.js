@@ -15,6 +15,10 @@ const etatsCommunication = new Map();
 // Intervalle de synchronisation des configurations
 const INTERVALLE_SYNCHRONISATION = 2000;
 
+// Paramètres de suspension automatique
+const SEUIL_ERREURS_CONSECUTIVES = 3;
+const INTERVALLE_RECONNEXION = 30000;
+
 let synchronisationEnCours = false;
 let timerSynchronisation = null;
 
@@ -34,7 +38,11 @@ function initialiserEtatCommunication(variable) {
         derniere_erreur: null,
         erreurs_consecutives: 0,
         total_erreurs: 0,
-        erreur_stockage: null
+        erreur_stockage: null,
+
+        // Informations de suspension automatique
+        acquisition_suspendue: false,
+        prochaine_tentative: null
     };
 
     etatsCommunication.set(variable.id, etat);
@@ -68,6 +76,8 @@ async function enregistrerMesure(variable, tache) {
 
     etat.derniere_tentative = new Date().toISOString();
 
+    etat.prochaine_tentative = null;
+
     /* Lecture Modbus */
 
     try {
@@ -85,7 +95,18 @@ async function enregistrerMesure(variable, tache) {
             throw new Error("Valeur Modbus invalide.");
         }
 
+        // Détection du rétablissement de la communication
+
+        if (etat.acquisition_suspendue) {
+
+            console.log(
+                `[Acquisition] Communication rétablie : ` +
+                `${variable.nom}. Reprise de l'acquisition normale.`
+            );
+        }
+
         // Communication réussie
+
         etat.statut = "connecte";
 
         etat.derniere_reussite =
@@ -95,6 +116,8 @@ async function enregistrerMesure(variable, tache) {
 
         etat.erreurs_consecutives = 0;
 
+        etat.acquisition_suspendue = false;
+
     } catch (error) {
 
         if (tache.arretee) {
@@ -102,6 +125,7 @@ async function enregistrerMesure(variable, tache) {
         }
 
         // Erreur de communication Modbus
+
         etat.statut = "erreur";
 
         etat.derniere_erreur = error.message;
@@ -115,6 +139,34 @@ async function enregistrerMesure(variable, tache) {
             error.message
         );
 
+        // Suspension automatique après plusieurs échecs
+
+        if (
+            etat.erreurs_consecutives >=
+            SEUIL_ERREURS_CONSECUTIVES
+        ) {
+
+            if (!etat.acquisition_suspendue) {
+
+                etat.acquisition_suspendue = true;
+
+                console.warn(
+                    `[Acquisition] ${variable.nom} : ` +
+                    `acquisition suspendue après ` +
+                    `${etat.erreurs_consecutives} échecs consécutifs.`
+                );
+
+                console.warn(
+                    `[Acquisition] ${variable.nom} : ` +
+                    `nouvelles tentatives espacées d'au moins ` +
+                    `${INTERVALLE_RECONNEXION / 1000} secondes.`
+                );
+            }
+        }
+
+        // Aucune mesure n'est enregistrée
+        // en cas d'échec de communication
+
         return;
     }
 
@@ -126,7 +178,9 @@ async function enregistrerMesure(variable, tache) {
             return;
         }
 
-        // Enregistrement de la valeur physique convertie
+        // Enregistrement uniquement après
+        // une lecture Modbus réussie
+
         await pool.query(
             `INSERT INTO mesures (variable_id, valeur)
              VALUES (?, ?)`,
@@ -190,17 +244,42 @@ function demarrerTache(variable) {
 
         await enregistrerMesure(variable, tache);
 
-        if (!tache.arretee) {
+        if (tache.arretee) {
+            return;
+        }
 
-            const duree = Date.now() - debut;
+        const duree = Date.now() - debut;
 
-            const delai = Math.max(
+        let delai;
+
+        if (etat.acquisition_suspendue) {
+
+            // Attendre avant une nouvelle tentative.
+            // Ne jamais réessayer plus rapidement que
+            // la fréquence configurée par l'utilisateur.
+
+            delai = Math.max(
+                INTERVALLE_RECONNEXION,
+                variable.frequence * 1000
+            );
+
+        } else {
+
+            // Acquisition normale : prise en compte
+            // du temps nécessaire à la lecture
+
+            delai = Math.max(
                 0,
                 variable.frequence * 1000 - duree
             );
-
-            tache.timer = setTimeout(executer, delai);
         }
+
+        // Date prévue de la prochaine tentative
+
+        etat.prochaine_tentative =
+            new Date(Date.now() + delai).toISOString();
+
+        tache.timer = setTimeout(executer, delai);
     }
 
     console.log(
@@ -209,6 +288,7 @@ function demarrerTache(variable) {
     );
 
     // Première acquisition immédiate
+
     executer();
 }
 
@@ -232,6 +312,10 @@ function arreterTache(id) {
     tache.etat.statut = "inactif";
 
     tache.etat.erreurs_consecutives = 0;
+
+    tache.etat.acquisition_suspendue = false;
+
+    tache.etat.prochaine_tentative = null;
 
     taches.delete(id);
 
@@ -288,6 +372,7 @@ async function synchroniserVariables() {
     try {
 
         // Récupération des variables configurées
+
         const variables = await pool.query(
             `SELECT * FROM variables`
         );
@@ -305,6 +390,7 @@ async function synchroniserVariables() {
         );
 
         // Arrêter les tâches supprimées ou désactivées
+
         for (const id of taches.keys()) {
 
             if (!idsActifs.has(id)) {
@@ -313,6 +399,7 @@ async function synchroniserVariables() {
         }
 
         // Supprimer les états des variables supprimées
+
         for (const id of etatsCommunication.keys()) {
 
             if (!idsExistants.has(id)) {
@@ -321,6 +408,7 @@ async function synchroniserVariables() {
         }
 
         // Initialiser les variables inactives
+
         for (const variable of variables) {
 
             if (!variable.active) {
@@ -336,10 +424,15 @@ async function synchroniserVariables() {
                 }
 
                 etat.statut = "inactif";
+
+                etat.acquisition_suspendue = false;
+
+                etat.prochaine_tentative = null;
             }
         }
 
         // Ajouter ou actualiser les tâches
+
         for (const variable of variablesActives) {
 
             const tache = taches.get(variable.id);
@@ -356,6 +449,7 @@ async function synchroniserVariables() {
             ) {
 
                 // Redémarrer uniquement la tâche modifiée
+
                 arreterTache(variable.id);
 
                 demarrerTache(variable);
@@ -367,8 +461,8 @@ async function synchroniserVariables() {
            inutilisées
            ============================== */
 
-        // Fermer uniquement les connexions qui ne sont
-        // utilisées par aucune variable active.
+        // Les variables suspendues restent actives
+        // afin de permettre leur reconnexion automatique.
         //
         // Les connexions partagées restent ouvertes
         // tant qu'au moins une variable les utilise.
@@ -400,6 +494,16 @@ function demarrerAcquisition() {
     }
 
     console.log("[Acquisition] Service démarré.");
+
+    console.log(
+        `[Acquisition] Seuil de suspension : ` +
+        `${SEUIL_ERREURS_CONSECUTIVES} erreurs consécutives.`
+    );
+
+    console.log(
+        `[Acquisition] Intervalle minimal de reconnexion : ` +
+        `${INTERVALLE_RECONNEXION / 1000} secondes.`
+    );
 
     synchroniserVariables();
 

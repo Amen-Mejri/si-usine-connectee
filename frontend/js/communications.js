@@ -28,6 +28,15 @@
         return element;
     }
 
+    function formaterNom(nom) {
+
+        const texte = String(nom || "");
+
+        return texte.charAt(0).toUpperCase() +
+            texte.slice(1);
+    }
+
+
     function formaterDate(date) {
 
         if (!date) return "—";
@@ -36,6 +45,14 @@
     }
 
     function obtenirStatut(statut) {
+
+        if (statut === "suspendu") {
+
+            return {
+                texte: "Acquisition suspendue",
+                classe: "status-suspended"
+            };
+        }
 
         switch (statut) {
 
@@ -105,7 +122,12 @@
             "article", "communication-card"
         );
 
-        carte.dataset.statut = variable.statut;
+        const statutAffiche =
+            variable.active && variable.acquisition_suspendue
+                ? "suspendu"
+                : variable.statut;
+
+        carte.dataset.statut = statutAffiche;
 
         const header = creerElement(
             "div", "communication-header"
@@ -114,10 +136,10 @@
         const titre = creerElement(
             "h3",
             "communication-title",
-            variable.nom
+            formaterNom(variable.nom)
         );
 
-        const statut = obtenirStatut(variable.statut);
+        const statut = obtenirStatut(statutAffiche);
 
         const badge = creerElement(
             "span",
@@ -163,7 +185,7 @@
             ),
 
             creerInformation(
-                "Fréquence d'acquisition",
+                "Fréquence configurée",
                 `${variable.frequence} s`
             ),
 
@@ -178,6 +200,76 @@
             adresse,
             informations
         );
+
+        /* Suspension et reconnexion automatique */
+
+        if (
+            variable.active &&
+            variable.acquisition_suspendue
+        ) {
+
+            const suspension = creerElement(
+                "div", "communication-suspension"
+            );
+
+            const titreSuspension = creerElement(
+                "strong",
+                "suspension-title",
+                "Acquisition temporairement suspendue"
+            );
+
+            const description = creerElement(
+                "p",
+                "suspension-description",
+                "Les dernières mesures valides sont conservées. " +
+                "La reprise est automatique."
+            );
+
+            const ligne = creerElement(
+                "div", "reconnection-row"
+            );
+
+            const label = creerElement(
+                "span", "", "Prochaine tentative"
+            );
+
+            const compteur = creerElement(
+                "strong",
+                "reconnection-countdown",
+                "Calcul..."
+            );
+
+            compteur.dataset.prochaineTentative =
+                variable.prochaine_tentative || "";
+
+            const intervalle = Math.max(
+                30,
+                Number(variable.frequence) || 5
+            );
+
+            compteur.dataset.intervalle = intervalle;
+
+            ligne.append(label, compteur);
+
+            const progression = creerElement(
+                "div", "reconnection-progress"
+            );
+
+            const barre = creerElement(
+                "div", "reconnection-progress-bar"
+            );
+
+            progression.appendChild(barre);
+
+            suspension.append(
+                titreSuspension,
+                description,
+                ligne,
+                progression
+            );
+
+            carte.appendChild(suspension);
+        }
 
         /* Affichage des erreurs Modbus */
 
@@ -253,6 +345,12 @@
         const etats = [
 
             {
+                statut: "suspendu",
+                label: "Suspendues",
+                classe: "communication-summary-suspended"
+            },
+
+            {
                 statut: "connecte",
                 label: "Connectées",
                 classe: "communication-summary-success"
@@ -280,7 +378,16 @@
         for (const etat of etats) {
 
             const nombre = variables.filter(
-                variable => variable.statut === etat.statut
+                variable => {
+
+                    const statut =
+                        variable.active &&
+                        variable.acquisition_suspendue
+                            ? "suspendu"
+                            : variable.statut;
+
+                    return statut === etat.statut;
+                }
             ).length;
 
             const indicateur = creerElement(
@@ -369,6 +476,55 @@
        Récupération des données
        ============================== */
 
+    function actualiserComptesRebours() {
+
+        const compteurs = conteneur.querySelectorAll(
+            ".reconnection-countdown"
+        );
+
+        for (const compteur of compteurs) {
+
+            const date =
+                compteur.dataset.prochaineTentative;
+
+            const temps = Date.parse(date);
+
+            const intervalle = Number(
+                compteur.dataset.intervalle
+            ) || 30;
+
+            const secondes = Number.isFinite(temps)
+                ? Math.max(
+                    0,
+                    Math.ceil((temps - Date.now()) / 1000)
+                )
+                : 0;
+
+            compteur.textContent =
+                secondes > 0
+                    ? secondes + " s"
+                    : "Reconnexion en cours...";
+
+            const barre = compteur
+                .closest(".communication-suspension")
+                ?.querySelector(".reconnection-progress-bar");
+
+            if (barre) {
+
+                const pourcentage = Math.min(
+                    100,
+                    Math.max(
+                        0,
+                        secondes / intervalle * 100
+                    )
+                );
+
+                barre.style.width = pourcentage + "%";
+            }
+        }
+    }
+
+
     async function chargerCommunications() {
 
         try {
@@ -397,6 +553,8 @@
             }
 
             afficherCommunications(variables);
+
+            actualiserComptesRebours();
 
         } catch (error) {
 
@@ -440,5 +598,10 @@
        ============================== */
 
     actualiserCommunications();
+
+    setInterval(
+        actualiserComptesRebours,
+        1000
+    );
 
 })();

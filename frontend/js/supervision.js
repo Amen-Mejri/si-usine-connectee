@@ -51,6 +51,50 @@
     }
 
 
+    function formaterNom(nom) {
+
+        const texte = String(nom || "");
+
+        return texte.charAt(0).toUpperCase() +
+            texte.slice(1);
+    }
+
+
+    function obtenirCouleur(variable) {
+
+        const nom = String(
+            variable.nom || ""
+        ).toLowerCase();
+
+        const unite = variable.unite || "";
+
+        if (["°C", "°F", "K"].includes(unite)) {
+            return "#2563eb";
+        }
+
+        if (
+            nom.includes("humid") ||
+            unite === "%"
+        ) {
+            return "#0d9488";
+        }
+
+        if (nom.includes("pression")) {
+            return "#7c3aed";
+        }
+
+        if (nom.includes("vibration")) {
+            return "#ea580c";
+        }
+
+        if (nom.includes("vitesse")) {
+            return "#0891b2";
+        }
+
+        return "#2563eb";
+    }
+
+
     function obtenirIntervalle(variable) {
 
         return Math.max(
@@ -66,21 +110,34 @@
 
     function formaterValeur(valeur, unite = "") {
 
+        if (valeur === null || valeur === undefined) {
+            return "—";
+        }
+
         const nombre = Number(valeur);
 
         if (!Number.isFinite(nombre)) {
             return "—";
         }
 
-        const temperature =
-            ["°C", "°F", "K"].includes(unite);
+        // Deux décimales pour les températures
+        // et les valeurs exprimées en pourcentage.
 
-        if (temperature) {
-            return nombre.toFixed(2);
+        const deuxDecimales =
+            ["°C", "°F", "K", "%"].includes(unite);
+
+        if (deuxDecimales) {
+
+            return nombre.toLocaleString("fr-FR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
         }
 
+        // Préserver la précision des autres mesures.
+
         return nombre.toLocaleString("fr-FR", {
-            maximumSignificantDigits: 8
+            maximumSignificantDigits: 6
         });
     }
 
@@ -193,14 +250,33 @@
        Création du dégradé graphique
        ============================== */
 
+    function couleurRGBA(couleur, alpha) {
+
+        const hex = couleur.replace("#", "");
+
+        const rouge = parseInt(hex.slice(0, 2), 16);
+        const vert = parseInt(hex.slice(2, 4), 16);
+        const bleu = parseInt(hex.slice(4, 6), 16);
+
+        return "rgba(" +
+            rouge + ", " +
+            vert + ", " +
+            bleu + ", " +
+            alpha + ")";
+    }
+
+
     function creerDegrade(context) {
 
         const chart = context.chart;
 
         const { ctx, chartArea } = chart;
 
+        const couleur =
+            context.dataset?.borderColor || "#2563eb";
+
         if (!chartArea) {
-            return "rgba(37, 99, 235, 0.08)";
+            return couleurRGBA(couleur, 0.08);
         }
 
         const degrade = ctx.createLinearGradient(
@@ -212,12 +288,12 @@
 
         degrade.addColorStop(
             0,
-            "rgba(37, 99, 235, 0.18)"
+            couleurRGBA(couleur, 0.15)
         );
 
         degrade.addColorStop(
             1,
-            "rgba(37, 99, 235, 0.01)"
+            couleurRGBA(couleur, 0.01)
         );
 
         return degrade;
@@ -323,7 +399,7 @@
         );
 
         const titre = creerElement(
-            "h3", "chart-card-title", variable.nom
+            "h3", "chart-card-title", formaterNom(variable.nom)
         );
 
         const statut = creerElement(
@@ -360,6 +436,15 @@
             "chart-timestamp",
             "Dernière mesure : —"
         );
+
+
+        /* État de l'acquisition industrielle */
+
+        const acquisition = creerElement(
+            "div", "chart-acquisition-status"
+        );
+
+        acquisition.hidden = true;
 
 
         /* Zone graphique */
@@ -404,7 +489,7 @@
         const frequence = creerElement(
             "span",
             "chart-frequency",
-            `Fréquence : ${variable.frequence} s`
+            `Fréquence configurée : ${variable.frequence} s`
         );
 
         const compteur = creerElement(
@@ -425,6 +510,7 @@
             header,
             valeurContainer,
             horodatage,
+            acquisition,
             wrapper,
             statistiques,
             footer,
@@ -435,6 +521,11 @@
 
 
         /* Initialisation de Chart.js */
+
+        actualiserEtatAcquisition({
+            variable,
+            acquisition
+        });
 
         const chart = new Chart(canvas, {
 
@@ -448,7 +539,7 @@
 
                     data: [],
 
-                    borderColor: "#2563eb",
+                    borderColor: obtenirCouleur(variable),
 
                     backgroundColor: creerDegrade,
 
@@ -469,6 +560,35 @@
                     // même après une interruption.
 
                     spanGaps: true,
+
+                    // Les interruptions restent visibles,
+                    // mais sont représentées en pointillés.
+
+                    segment: {
+
+                        borderDash: function(context) {
+
+                            const donnees =
+                                context.chart.data
+                                    .datasets[context.datasetIndex]
+                                    .data;
+
+                            const debut =
+                                context.p0DataIndex;
+
+                            const fin =
+                                context.p1DataIndex;
+
+                            const interruption =
+                                donnees
+                                    .slice(debut + 1, fin)
+                                    .some(point => point.y === null);
+
+                            return interruption
+                                ? [6, 5]
+                                : undefined;
+                        }
+                    },
 
                     // Masquer les points sauf lorsqu'ils
                     // sont isolés ou survolés.
@@ -497,6 +617,13 @@
                             (!precedent || precedent.y === null) &&
                             (!suivant || suivant.y === null);
 
+                        const dernierPoint =
+                            index === donnees.length - 1;
+
+                        if (dernierPoint) {
+                            return 4;
+                        }
+
                         return isole ? 3 : 0;
                     },
 
@@ -504,7 +631,7 @@
 
                     pointHitRadius: 10,
 
-                    pointBackgroundColor: "#2563eb",
+                    pointBackgroundColor: obtenirCouleur(variable),
 
                     pointBorderColor: "#ffffff",
 
@@ -652,16 +779,52 @@
 
                             callback: function(value) {
 
-                                return new Date(
-                                    Number(value)
-                                ).toLocaleTimeString("fr-FR", {
+                                const date = new Date(Number(value));
 
-                                    hour: "2-digit",
+                                const debut = new Date(this.min);
+                                const fin = new Date(this.max);
 
-                                    minute: "2-digit",
+                                const plusieursJours =
+                                    debut.toDateString() !==
+                                    fin.toDateString();
 
-                                    second: "2-digit"
-                                });
+                                const duree =
+                                    this.max - this.min;
+
+                                if (plusieursJours) {
+
+                                    const jour =
+                                        date.toLocaleDateString(
+                                            "fr-FR",
+                                            {
+                                                day: "2-digit",
+                                                month: "2-digit"
+                                            }
+                                        );
+
+                                    const heure =
+                                        date.toLocaleTimeString(
+                                            "fr-FR",
+                                            {
+                                                hour: "2-digit",
+                                                minute: "2-digit"
+                                            }
+                                        );
+
+                                    return [jour, heure];
+                                }
+
+                                return date.toLocaleTimeString(
+                                    "fr-FR",
+                                    {
+                                        hour: "2-digit",
+                                        minute: "2-digit",
+
+                                        ...(duree <= 600000
+                                            ? { second: "2-digit" }
+                                            : {})
+                                    }
+                                );
                             }
                         }
                     },
@@ -691,7 +854,7 @@
 
                         grid: {
 
-                            color: "rgba(148, 163, 184, 0.18)",
+                            color: "rgba(148, 163, 184, 0.20)",
 
                             drawTicks: false
                         },
@@ -743,6 +906,8 @@
             unite,
 
             horodatage,
+
+            acquisition,
 
             frequence,
 
@@ -930,6 +1095,67 @@
         const nombreActives = elements.filter(
             element => element.variable.active
         ).length;
+
+        const nombreSuspendues = elements.filter(
+            element =>
+                element.variable.active &&
+                element.variable.acquisition_suspendue
+        ).length;
+
+        const nombreErreurs = elements.filter(
+            element =>
+                element.variable.active &&
+                element.variable.statut_communication === "erreur" &&
+                !element.variable.acquisition_suspendue
+        ).length;
+
+        const nombreConnectees = elements.filter(
+            element =>
+                element.variable.active &&
+                element.variable.statut_communication === "connecte"
+        ).length;
+
+        if (
+            nombreActives > 0 &&
+            nombreSuspendues === nombreActives
+        ) {
+
+            indicateur.className =
+                "live-indicator suspended";
+
+            statutSupervision.textContent =
+                "Acquisitions suspendues (" +
+                nombreSuspendues + ")";
+
+            return;
+        }
+
+        if (nombreSuspendues > 0 || nombreErreurs > 0) {
+
+            indicateur.className =
+                "live-indicator suspended";
+
+            statutSupervision.textContent =
+                nombreConnectees + " connectée(s) — " +
+                nombreSuspendues + " suspendue(s) — " +
+                nombreErreurs + " en erreur";
+
+            return;
+        }
+
+        if (
+            nombreActives > 0 &&
+            nombreConnectees === 0
+        ) {
+
+            indicateur.className =
+                "live-indicator inactive";
+
+            statutSupervision.textContent =
+                "En attente de communication";
+
+            return;
+        }
 
         if (nombreActives > 0) {
 
@@ -1214,6 +1440,68 @@
        Modification d'une variable
        ============================== */
 
+    function actualiserEtatAcquisition(element) {
+
+        const variable = element.variable;
+        const acquisition = element.acquisition;
+
+        acquisition.className =
+            "chart-acquisition-status";
+
+        if (!variable.active) {
+
+            acquisition.hidden = true;
+
+            return;
+        }
+
+        acquisition.hidden = false;
+
+        if (variable.acquisition_suspendue) {
+
+            acquisition.classList.add(
+                "acquisition-suspended"
+            );
+
+            acquisition.textContent =
+                "Acquisition suspendue — " +
+                "dernière valeur valide conservée.";
+
+        } else if (
+            variable.statut_communication === "erreur"
+        ) {
+
+            acquisition.classList.add(
+                "acquisition-error"
+            );
+
+            acquisition.textContent =
+                "Erreur de communication — " +
+                "dernière valeur valide conservée.";
+
+        } else if (
+            variable.statut_communication === "connecte"
+        ) {
+
+            acquisition.classList.add(
+                "acquisition-connected"
+            );
+
+            acquisition.textContent =
+                "Communication Modbus opérationnelle";
+
+        } else {
+
+            acquisition.classList.add(
+                "acquisition-pending"
+            );
+
+            acquisition.textContent =
+                "En attente de communication";
+        }
+    }
+
+
     function actualiserConfiguration(element, variable) {
 
         const ancienneVariable = element.variable;
@@ -1231,7 +1519,9 @@
 
         element.variable = variable;
 
-        element.titre.textContent = variable.nom;
+        actualiserEtatAcquisition(element);
+
+        element.titre.textContent = formaterNom(variable.nom);
 
         element.unite.textContent = variable.unite || "";
 
@@ -1246,11 +1536,19 @@
                 : "Inactive";
 
         element.frequence.textContent =
-            `Fréquence : ${variable.frequence} s`;
+            `Fréquence configurée : ${variable.frequence} s`;
 
         // Mise à jour du nom et de l'unité
 
         if (affichageModifie) {
+
+            const couleur = obtenirCouleur(variable);
+
+            element.chart.data.datasets[0].borderColor =
+                couleur;
+
+            element.chart.data.datasets[0].pointBackgroundColor =
+                couleur;
 
             element.chart.data.datasets[0].label =
                 variable.nom;

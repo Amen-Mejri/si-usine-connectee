@@ -78,30 +78,43 @@
 
     function formaterValeur(valeur, unite = "") {
 
-        if (
-            valeur === null ||
-            valeur === undefined
-        ) {
-            return "—";
-        }
+    if (
+        valeur === null ||
+        valeur === undefined ||
+        valeur === ""
+    ) {
+        return "—";
+    }
 
-        const nombre = Number(valeur);
+    const nombre = Number(valeur);
 
-        if (!Number.isFinite(nombre)) {
-            return "—";
-        }
+    if (!Number.isFinite(nombre)) {
+        return "—";
+    }
 
-        const temperature =
-            ["°C", "°F", "K"].includes(unite);
+    const uniteNormalisee = String(unite)
+        .trim()
+        .toLowerCase();
 
-        if (temperature) {
-            return nombre.toFixed(2);
-        }
+    // Température et humidité : deux décimales
 
+    if (
+        uniteNormalisee === "°c" ||
+        uniteNormalisee === "°f" ||
+        uniteNormalisee === "%"
+    ) {
         return nombre.toLocaleString("fr-FR", {
-            maximumSignificantDigits: 10
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         });
     }
+
+    // Autres variables : précision adaptative
+
+    return nombre.toLocaleString("fr-FR", {
+        maximumSignificantDigits: 6
+    });
+}
 
 
     function formaterValeurAvecUnite(
