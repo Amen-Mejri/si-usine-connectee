@@ -1,57 +1,21 @@
-
 const express = require("express");
 const net = require("net");
 const pool = require("../config/database");
 
+const {
+    verifierAuthentification,
+    verifierAdmin
+} = require("../middleware/authMiddleware");
+
 const router = express.Router();
+
 
 /* =========================================
    Authentification et droits d'accès
    ========================================= */
 
-// Vérifier que l'utilisateur est connecté
-async function verifierAuthentification(req, res, next) {
-    try {
-        if (!req.session.userId) {
-            return res.status(401).json({
-                message: "Non authentifié."
-            });
-        }
-
-        const users = await pool.query(
-            `SELECT id, username, role
-             FROM utilisateurs
-             WHERE id = ? AND enabled = TRUE`,
-            [req.session.userId]
-        );
-
-        if (users.length === 0) {
-            return res.status(401).json({
-                message: "Session invalide."
-            });
-        }
-
-        req.user = users[0];
-
-        next();
-
-    } catch (error) {
-        next(error);
-    }
-}
-
-// Vérifier les droits administrateur
-function verifierAdmin(req, res, next) {
-    if (req.user.role !== "admin") {
-        return res.status(403).json({
-            message: "Accès réservé aux administrateurs."
-        });
-    }
-
-    next();
-}
-
 // Toutes les routes nécessitent une authentification
+
 router.use(verifierAuthentification);
 
 
@@ -134,7 +98,9 @@ function validerVariable(data) {
         return "L'unité de mesure est invalide.";
     }
 
+
     // Validation du facteur d'échelle
+
     if (
         data.facteur_echelle !== undefined &&
         !Number.isFinite(data.facteur_echelle)
@@ -142,7 +108,9 @@ function validerVariable(data) {
         return "Le facteur d'échelle est invalide.";
     }
 
+
     // Validation du décalage
+
     if (
         data.decalage !== undefined &&
         !Number.isFinite(data.decalage)
@@ -159,7 +127,9 @@ function validerVariable(data) {
 
 
 // Préparer les valeurs pour les requêtes SQL
+
 function preparerValeurs(data) {
+
     return [
         data.nom.trim(),
         data.adresse_ip.trim(),
@@ -177,6 +147,7 @@ function preparerValeurs(data) {
 
 
 // Vérifier l'identifiant de la variable
+
 function validerId(req, res, next) {
 
     const id = Number(req.params.id);
@@ -205,6 +176,7 @@ function validerId(req, res, next) {
 router.get("/", async (req, res, next) => {
 
     try {
+
         const variables = await pool.query(
             `SELECT *
              FROM variables
@@ -219,6 +191,7 @@ router.get("/", async (req, res, next) => {
         );
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -231,6 +204,7 @@ router.get("/", async (req, res, next) => {
 router.get("/:id", validerId, async (req, res, next) => {
 
     try {
+
         const variables = await pool.query(
             `SELECT *
              FROM variables
@@ -239,6 +213,7 @@ router.get("/:id", validerId, async (req, res, next) => {
         );
 
         if (variables.length === 0) {
+
             return res.status(404).json({
                 message: "Variable introuvable."
             });
@@ -250,6 +225,7 @@ router.get("/:id", validerId, async (req, res, next) => {
         });
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -262,9 +238,11 @@ router.get("/:id", validerId, async (req, res, next) => {
 router.post("/", verifierAdmin, async (req, res, next) => {
 
     try {
+
         const erreur = validerVariable(req.body);
 
         if (erreur) {
+
             return res.status(400).json({
                 message: erreur
             });
@@ -296,7 +274,9 @@ router.post("/", verifierAdmin, async (req, res, next) => {
         );
 
         res.status(201).json({
+
             message: "Variable ajoutée avec succès.",
+
             variable: {
                 ...variables[0],
                 active: Boolean(variables[0].active)
@@ -304,6 +284,7 @@ router.post("/", verifierAdmin, async (req, res, next) => {
         });
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -320,16 +301,20 @@ router.put(
     async (req, res, next) => {
 
         try {
+
             const erreur = validerVariable(req.body);
 
             if (erreur) {
+
                 return res.status(400).json({
                     message: erreur
                 });
             }
 
+
             // Conserver les paramètres de conversion
             // si le formulaire ne les transmet pas encore
+
             const variablesExistantes = await pool.query(
                 `SELECT facteur_echelle, decalage
                  FROM variables
@@ -338,6 +323,7 @@ router.put(
             );
 
             if (variablesExistantes.length === 0) {
+
                 return res.status(404).json({
                     message: "Variable introuvable."
                 });
@@ -346,7 +332,9 @@ router.put(
             const ancienneVariable = variablesExistantes[0];
 
             const donnees = {
+
                 ...req.body,
+
                 facteur_echelle:
                     req.body.facteur_echelle ??
                     ancienneVariable.facteur_echelle,
@@ -382,13 +370,16 @@ router.put(
             );
 
             if (variables.length === 0) {
+
                 return res.status(404).json({
                     message: "Variable introuvable."
                 });
             }
 
             res.json({
+
                 message: "Variable modifiée avec succès.",
+
                 variable: {
                     ...variables[0],
                     active: Boolean(variables[0].active)
@@ -396,6 +387,7 @@ router.put(
             });
 
         } catch (error) {
+
             next(error);
         }
     }
@@ -413,12 +405,14 @@ router.delete(
     async (req, res, next) => {
 
         try {
+
             const result = await pool.query(
                 "DELETE FROM variables WHERE id = ?",
                 [req.variableId]
             );
 
             if (result.affectedRows === 0) {
+
                 return res.status(404).json({
                     message: "Variable introuvable."
                 });
@@ -430,9 +424,13 @@ router.delete(
 
         } catch (error) {
 
+
             // Protéger les mesures historiques
+
             if (error.errno === 1451) {
+
                 return res.status(409).json({
+
                     message:
                         "Cette variable possède des mesures " +
                         "enregistrées. Veuillez la désactiver " +
@@ -444,5 +442,6 @@ router.delete(
         }
     }
 );
+
 
 module.exports = router;

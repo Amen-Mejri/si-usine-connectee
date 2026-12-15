@@ -1,6 +1,7 @@
 const express = require("express");
 const path = require("path");
 const session = require("express-session");
+const helmet = require("helmet");
 const pool = require("./config/database");
 
 const authRoutes = require("./routes/authRoutes");
@@ -18,9 +19,49 @@ if (!process.env.SESSION_SECRET) {
 }
 
 
+// Configuration du reverse proxy Nginx
+
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
+
+// Désactivation de l'identification du serveur Express
+
+app.disable("x-powered-by");
+
+
+// Configuration des en-têtes de sécurité
+
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'"],
+                styleSrc: ["'self'", "'unsafe-inline'"],
+                imgSrc: ["'self'", "data:", "blob:"],
+                fontSrc: ["'self'", "data:"],
+                connectSrc: ["'self'"],
+                objectSrc: ["'none'"],
+                frameAncestors: ["'none'"],
+                upgradeInsecureRequests: null,
+            },
+        },
+
+        // Application accessible en HTTP sur le réseau local
+        strictTransportSecurity: false,
+
+        // Compatibilité avec le déploiement HTTP local
+        crossOriginOpenerPolicy: false,
+        originAgentCluster: false,
+    })
+);
+
+
 // Middleware pour les requêtes JSON
 
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
 
 // Configuration des sessions
@@ -30,13 +71,14 @@ app.use(
         secret: process.env.SESSION_SECRET,
         resave: false,
         saveUninitialized: false,
+
         cookie: {
             httpOnly: true,
-            secure: false, // Développement local HTTP uniquement
+            secure: false, // Déploiement HTTP sur le réseau local
             sameSite: "lax",
             maxAge: 1000 * 60 * 60 * 2, // 2 heures
         },
-    }),
+    })
 );
 
 
@@ -94,7 +136,19 @@ app.get("/api/health/database", async (req, res) => {
 
 app.use((error, req, res, next) => {
 
-    console.error("Erreur serveur :", error);
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({
+            message: "La taille de la requête est trop importante.",
+        });
+    }
+
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({
+            message: "Le format JSON de la requête est invalide.",
+        });
+    }
+
+    console.error("Erreur serveur :", error.message);
 
     res.status(500).json({
         message: "Une erreur interne est survenue.",
