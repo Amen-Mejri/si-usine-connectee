@@ -128,14 +128,29 @@ des données par les utilisateurs.
 
 | Service | Port | Accessibilité |
 |---|---|---|
-| Nginx | 8080 | Réseau local |
+| Nginx | 8080 (hôte) / 80 (conteneur) | Réseau local |
 | Backend | 3000 | Réseau Docker interne |
-| MariaDB | 3306 | Réseau Docker et localhost |
+| MariaDB | 3306 | Réseau Docker interne |
 | Automate | 502 par défaut | Réseau industriel |
 
 Nginx redirige les requêtes `/api/` vers le backend.
 Le navigateur ne communique pas directement avec MariaDB
 ou les automates industriels.
+
+Le backend communique avec MariaDB à travers le réseau
+interne de Docker en utilisant le nom du service `mariadb`
+et le port 3306.
+
+Le port MariaDB n'est pas exposé sur la machine hôte.
+Cette configuration permet :
+
+- D'éviter les conflits de ports sur les ordinateurs hôtes.
+- D'améliorer la portabilité du déploiement.
+- De limiter l'exposition de la base de données.
+- De conserver une communication interne entre les services.
+
+L'accès à MariaDB pour les opérations de maintenance reste
+possible depuis son conteneur à l'aide de Docker Compose.
 
 ## 8. Sécurité
 
@@ -167,3 +182,5 @@ une migration de la base existante.
 - Sessions stockées en mémoire.
 - Dépendance à la disponibilité du réseau industriel.
 - Déploiement destiné à un réseau local de confiance.
+- L'accès direct à MariaDB depuis la machine hôte nécessite
+  une configuration supplémentaire.
