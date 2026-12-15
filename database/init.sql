@@ -10,6 +10,9 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
 
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
 
+    -- Version utilisée pour invalider les anciennes sessions
+    session_version INT UNSIGNED NOT NULL DEFAULT 1,
+
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

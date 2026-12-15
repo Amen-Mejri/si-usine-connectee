@@ -1,111 +1,237 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
+const { rateLimit } = require("express-rate-limit");
 const pool = require("../config/database");
+
+const {
+    verifierAuthentification
+} = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
-// Connexion d'un utilisateur
-router.post("/login", async (req, res, next) => {
-  try {
-    const { username, password } = req.body || {};
 
-    if (
-      typeof username !== "string" ||
-      typeof password !== "string" ||
-      !username.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        message: "Nom d'utilisateur et mot de passe obligatoires.",
-      });
+/* =========================================
+   Désactivation du cache
+   ========================================= */
+
+router.use((req, res, next) => {
+
+    res.setHeader("Cache-Control", "no-store");
+
+    next();
+});
+
+
+/* =========================================
+   Protection contre les attaques par
+   force brute
+   ========================================= */
+
+const limiteConnexion = rateLimit({
+
+    windowMs: 15 * 60 * 1000, // 15 minutes
+
+    limit: 10,
+
+    standardHeaders: "draft-8",
+
+    legacyHeaders: false,
+
+    skipSuccessfulRequests: true,
+
+    message: {
+        message:
+            "Trop de tentatives de connexion. " +
+            "Veuillez réessayer ultérieurement."
     }
+});
 
-    const users = await pool.query(
-      `SELECT id, username, password_hash, role, enabled
-       FROM utilisateurs
-       WHERE username = ?`,
-      [username.trim()],
-    );
 
-    const user = users[0];
+/* =========================================
+   POST /api/auth/login
+   Connexion d'un utilisateur
+   ========================================= */
 
-    if (!user || !user.enabled) {
-      return res.status(401).json({
-        message: "Identifiants incorrects.",
-      });
-    }
+router.post("/login", limiteConnexion, async (req, res, next) => {
 
-    const passwordValid = await bcrypt.compare(password, user.password_hash);
+    try {
 
-    if (!passwordValid) {
-      return res.status(401).json({
-        message: "Identifiants incorrects.",
-      });
-    }
+        const { username, password } = req.body || {};
 
-    // Renouveler l'identifiant de session après connexion
-    req.session.regenerate((error) => {
-      if (error) return next(error);
 
-      req.session.userId = user.id;
+        // Vérification des champs obligatoires
 
-      req.session.save((saveError) => {
-        if (saveError) return next(saveError);
+        if (
+            typeof username !== "string" ||
+            typeof password !== "string" ||
+            !username.trim() ||
+            !password
+        ) {
 
-        res.json({
-          message: "Connexion réussie.",
-          user: {
-            id: user.id,
-            username: user.username,
-            role: user.role,
-          },
+            return res.status(400).json({
+                message:
+                    "Nom d'utilisateur et mot de passe obligatoires."
+            });
+        }
+
+        const nomUtilisateur = username.trim();
+
+
+        // Validation de la taille des identifiants
+
+        if (
+            nomUtilisateur.length > 50 ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
+
+            return res.status(400).json({
+                message: "Format des identifiants invalide."
+            });
+        }
+
+
+        // Recherche de l'utilisateur et de sa version de session
+
+        const utilisateurs = await pool.query(
+
+            `SELECT
+                id,
+                username,
+                password_hash,
+                role,
+                enabled,
+                session_version
+             FROM utilisateurs
+             WHERE username = ?`,
+
+            [nomUtilisateur]
+        );
+
+        const utilisateur = utilisateurs[0];
+
+
+        // Vérification de l'existence et de l'état du compte
+
+        if (!utilisateur || !utilisateur.enabled) {
+
+            return res.status(401).json({
+                message: "Identifiants incorrects."
+            });
+        }
+
+
+        // Vérification du mot de passe
+
+        const motDePasseValide = await bcrypt.compare(
+
+            password,
+
+            utilisateur.password_hash
+        );
+
+        if (!motDePasseValide) {
+
+            return res.status(401).json({
+                message: "Identifiants incorrects."
+            });
+        }
+
+
+        // Renouvellement de l'identifiant de session
+        // Protection contre la fixation de session
+
+        req.session.regenerate((error) => {
+
+            if (error) {
+                return next(error);
+            }
+
+
+            // Enregistrement des informations de session
+
+            req.session.userId = utilisateur.id;
+
+            req.session.sessionVersion = Number(
+                utilisateur.session_version
+            );
+
+
+            // Sauvegarde de la session avant la réponse
+
+            req.session.save((saveError) => {
+
+                if (saveError) {
+                    return next(saveError);
+                }
+
+                res.json({
+
+                    message: "Connexion réussie.",
+
+                    user: {
+
+                        id: utilisateur.id,
+
+                        username: utilisateur.username,
+
+                        role: utilisateur.role
+                    }
+                });
+            });
         });
-      });
-    });
-  } catch (error) {
-    next(error);
-  }
-});
 
-// Récupération de l'utilisateur connecté
-router.get("/me", async (req, res, next) => {
-  if (!req.session.userId) {
-    return res.status(401).json({
-      message: "Non authentifié.",
-    });
-  }
+    } catch (error) {
 
-  try {
-    const users = await pool.query(
-      `SELECT id, username, role
-       FROM utilisateurs
-       WHERE id = ? AND enabled = TRUE`,
-      [req.session.userId],
-    );
-
-    if (users.length === 0) {
-      return res.status(401).json({
-        message: "Session invalide.",
-      });
+        next(error);
     }
-
-    res.json({ user: users[0] });
-  } catch (error) {
-    next(error);
-  }
 });
 
-// Déconnexion
-router.post("/logout", (req, res, next) => {
-  req.session.destroy((error) => {
-    if (error) return next(error);
 
-    res.clearCookie("connect.sid");
+/* =========================================
+   GET /api/auth/me
+   Récupération de l'utilisateur connecté
+   ========================================= */
+
+router.get("/me", verifierAuthentification, (req, res) => {
 
     res.json({
-      message: "Déconnexion réussie.",
+
+        user: {
+
+            id: req.user.id,
+
+            username: req.user.username,
+
+            role: req.user.role
+        }
     });
-  });
 });
+
+
+/* =========================================
+   POST /api/auth/logout
+   Déconnexion de l'utilisateur
+   ========================================= */
+
+router.post("/logout", (req, res, next) => {
+
+    req.session.destroy((error) => {
+
+        if (error) {
+            return next(error);
+        }
+
+
+        // Suppression du cookie de session
+
+        res.clearCookie("connect.sid");
+
+
+        res.json({
+            message: "Déconnexion réussie."
+        });
+    });
+});
+
 
 module.exports = router;

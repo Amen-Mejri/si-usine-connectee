@@ -5,6 +5,10 @@ const {
     obtenirEtatCommunication
 } = require("../services/acquisitionService");
 
+const {
+    verifierAuthentification
+} = require("../middleware/authMiddleware");
+
 const router = express.Router();
 
 
@@ -12,37 +16,10 @@ const router = express.Router();
    Vérification de l'authentification
    ============================== */
 
-router.use(async (req, res, next) => {
+// Toutes les routes de mesures nécessitent
+// une session valide et un compte actif.
 
-    if (!req.session.userId) {
-        return res.status(401).json({
-            message: "Non authentifié."
-        });
-    }
-
-    try {
-
-        const utilisateurs = await pool.query(
-            `SELECT id, role
-             FROM utilisateurs
-             WHERE id = ? AND enabled = TRUE`,
-            [req.session.userId]
-        );
-
-        if (utilisateurs.length === 0) {
-            return res.status(401).json({
-                message: "Session invalide."
-            });
-        }
-
-        req.user = utilisateurs[0];
-
-        next();
-
-    } catch (error) {
-        next(error);
-    }
-});
+router.use(verifierAuthentification);
 
 
 /* ==============================

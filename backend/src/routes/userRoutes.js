@@ -2,6 +2,11 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const pool = require("../config/database");
 
+const {
+    verifierAuthentification,
+    verifierAdmin
+} = require("../middleware/authMiddleware");
+
 const router = express.Router();
 
 const BCRYPT_ROUNDS = 12;
@@ -11,51 +16,13 @@ const BCRYPT_ROUNDS = 12;
    Vérification des droits administrateur
    ================================== */
 
-router.use(async (req, res, next) => {
+// Toutes les routes nécessitent une session
+// valide et des droits administrateur.
 
-    if (!req.session.userId) {
-
-        return res.status(401).json({
-            message: "Non authentifié."
-        });
-    }
-
-    try {
-
-        const utilisateurs = await pool.query(
-
-            `SELECT id, username, role, enabled
-             FROM utilisateurs
-             WHERE id = ?`,
-
-            [req.session.userId]
-        );
-
-        const utilisateur = utilisateurs[0];
-
-        if (!utilisateur || !utilisateur.enabled) {
-
-            return res.status(401).json({
-                message: "Session invalide."
-            });
-        }
-
-        if (utilisateur.role !== "admin") {
-
-            return res.status(403).json({
-                message: "Accès réservé aux administrateurs."
-            });
-        }
-
-        req.user = utilisateur;
-
-        next();
-
-    } catch (error) {
-
-        next(error);
-    }
-});
+router.use(
+    verifierAuthentification,
+    verifierAdmin
+);
 
 
 /* ==================================
@@ -128,6 +95,7 @@ function formaterUtilisateur(utilisateur) {
 
 
 // Récupération d'un utilisateur sans son mot de passe
+// ni sa version de session
 
 async function obtenirUtilisateur(id, connexion = pool) {
 
@@ -154,7 +122,8 @@ async function obtenirUtilisateur(id, connexion = pool) {
    ================================== */
 
 // Verrouillage des comptes pendant les modifications
-// afin de protéger le dernier administrateur actif.
+// afin de protéger le dernier administrateur actif
+// et de vérifier la validité des sessions.
 
 async function transactionUtilisateurs(operation) {
 
@@ -166,7 +135,12 @@ async function transactionUtilisateurs(operation) {
 
         const utilisateurs = await connexion.query(
 
-            `SELECT id, username, role, enabled
+            `SELECT
+                id,
+                username,
+                role,
+                enabled,
+                session_version
              FROM utilisateurs
              ORDER BY id
              FOR UPDATE`
@@ -230,11 +204,18 @@ function gererErreur(error, res, next) {
 
 // Vérification des droits pendant une transaction
 
-function verifierAdministrateur(utilisateurs, id) {
+function verifierAdministrateur(
+    utilisateurs,
+    id,
+    versionSession
+) {
 
     const administrateur = utilisateurs.find(
         utilisateur => Number(utilisateur.id) === Number(id)
     );
+
+
+    // Vérification de l'existence et de l'état du compte
 
     if (!administrateur || !administrateur.enabled) {
 
@@ -243,6 +224,25 @@ function verifierAdministrateur(utilisateurs, id) {
             "Session invalide."
         );
     }
+
+
+    // Vérification de la version de session
+    // après verrouillage des comptes
+
+    if (
+        versionSession === undefined ||
+        Number(administrateur.session_version) !==
+        Number(versionSession)
+    ) {
+
+        throw erreurMetier(
+            401,
+            "Session invalide. Veuillez vous reconnecter."
+        );
+    }
+
+
+    // Vérification des droits administrateur
 
     if (administrateur.role !== "admin") {
 
@@ -392,8 +392,13 @@ router.post("/", async (req, res, next) => {
 
                 verifierAdministrateur(
                     utilisateurs,
-                    req.user.id
+                    req.user.id,
+                    req.user.session_version
                 );
+
+
+                // La version initiale de session est 1
+                // conformément à la structure de la base.
 
                 const resultat = await connexion.query(
 
@@ -492,7 +497,8 @@ router.put("/:id", async (req, res, next) => {
 
                     verifierAdministrateur(
                         utilisateurs,
-                        req.user.id
+                        req.user.id,
+                        req.user.session_version
                     );
 
                     const utilisateur = utilisateurs.find(
@@ -573,20 +579,43 @@ router.put("/:id", async (req, res, next) => {
                     }
 
 
-                    // Mise à jour du compte
+                    // Détection des modifications sensibles
+                    // nécessitant une invalidation des sessions
+
+                    const roleModifie =
+                        utilisateur.role !== role;
+
+                    const etatModifie =
+                        Boolean(utilisateur.enabled) !== enabled;
+
+                    const invaliderSessions =
+                        roleModifie || etatModifie;
+
+
+                    // Incrémenter la version uniquement si
+                    // le rôle ou l'état du compte a changé.
+
+                    const incrementVersion =
+                        invaliderSessions ? 1 : 0;
+
+
+                    // Mise à jour du compte et de la version
+                    // de session dans la même transaction
 
                     await connexion.query(
 
                         `UPDATE utilisateurs
                          SET username = ?,
                              role = ?,
-                             enabled = ?
+                             enabled = ?,
+                             session_version = session_version + ?
                          WHERE id = ?`,
 
                         [
                             username.trim(),
                             role,
                             enabled,
+                            incrementVersion,
                             id
                         ]
                     );
@@ -659,7 +688,8 @@ router.patch("/:id/password", async (req, res, next) => {
 
                 verifierAdministrateur(
                     utilisateurs,
-                    req.user.id
+                    req.user.id,
+                    req.user.session_version
                 );
 
                 const utilisateur = utilisateurs.find(
@@ -679,11 +709,13 @@ router.patch("/:id/password", async (req, res, next) => {
 
 
                 // Mise à jour du mot de passe
+                // et invalidation des anciennes sessions
 
                 await connexion.query(
 
                     `UPDATE utilisateurs
-                     SET password_hash = ?
+                     SET password_hash = ?,
+                         session_version = session_version + 1
                      WHERE id = ?`,
 
                     [
@@ -745,7 +777,8 @@ router.delete("/:id", async (req, res, next) => {
 
                 verifierAdministrateur(
                     utilisateurs,
-                    req.user.id
+                    req.user.id,
+                    req.user.session_version
                 );
 
                 const utilisateur = utilisateurs.find(
@@ -795,6 +828,8 @@ router.delete("/:id", async (req, res, next) => {
 
 
                 // Suppression du compte
+                // Les anciennes sessions seront refusées
+                // car l'utilisateur n'existe plus en base.
 
                 await connexion.query(
 
