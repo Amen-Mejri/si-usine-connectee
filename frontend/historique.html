@@ -1,29 +1,62 @@
+
+<!-- ==================================================
+     INDUFLOW - HISTORIQUE DES DONNÉES
+     ================================================== -->
+
 <!-- En-tête de la page -->
 
 <div class="section-heading">
+
     <h2>Historique des données</h2>
 
     <p>
-        Consultation, analyse et export des mesures
-        enregistrées.
+        Consultation, analyse et export des mesures enregistrées.
     </p>
+
 </div>
 
 
-<!-- Filtres de recherche -->
+<!-- ==================================================
+     PARAMÈTRES DE RECHERCHE
+     ================================================== -->
 
 <div class="panel historique-filtres">
 
-    <h2>Paramètres de recherche</h2>
+    <div class="historique-heading">
 
-    <p class="historique-description">
-        Sélectionnez une variable et une période
-        pour consulter les mesures enregistrées.
-    </p>
+        <div class="historique-heading-icon">
+
+            <svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+
+                <circle cx="11" cy="11" r="7" />
+                <path d="m16 16 5 5" />
+
+            </svg>
+
+        </div>
+
+        <div>
+
+            <h2>Paramètres de recherche</h2>
+
+            <p class="historique-description">
+                Sélectionnez une variable et une période
+                pour consulter les mesures enregistrées.
+            </p>
+
+        </div>
+
+    </div>
+
 
     <form id="historique-form">
 
         <div class="historique-form-grid">
+
+            <!-- Sélection de la variable -->
 
             <div class="form-group">
 
@@ -42,6 +75,9 @@
 
             </div>
 
+
+            <!-- Date de début -->
+
             <div class="form-group">
 
                 <label for="historique-debut">
@@ -55,6 +91,9 @@
                 >
 
             </div>
+
+
+            <!-- Date de fin -->
 
             <div class="form-group">
 
@@ -96,6 +135,9 @@
 
         </div>
 
+
+        <!-- Message de recherche -->
+
         <div
             id="historique-message"
             class="historique-message"
@@ -108,12 +150,28 @@
 </div>
 
 
-<!-- Message initial -->
+<!-- ==================================================
+     ÉTAT INITIAL
+     ================================================== -->
 
 <div
     id="historique-etat-vide"
     class="panel historique-etat-vide"
 >
+
+    <div class="historique-empty-icon">
+
+        <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true">
+
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+
+        </svg>
+
+    </div>
 
     <h3>Aucune recherche effectuée</h3>
 
@@ -125,7 +183,9 @@
 </div>
 
 
-<!-- Résultats de la recherche -->
+<!-- ==================================================
+     RÉSULTATS DE LA RECHERCHE
+     ================================================== -->
 
 <div id="historique-resultats" hidden>
 
@@ -134,11 +194,33 @@
 
     <div class="historique-stats-grid">
 
-        <article class="historique-stat-card">
 
-            <span class="historique-stat-label">
-                Mesures enregistrées
-            </span>
+        <!-- Nombre de mesures -->
+
+        <article class="historique-stat-card historique-stat-total">
+
+            <div class="historique-stat-top">
+
+                <span class="historique-stat-label">
+                    Mesures enregistrées
+                </span>
+
+                <div class="historique-stat-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <ellipse cx="12" cy="5" rx="8" ry="3" />
+                        <path d="M4 5v14a8 3 0 0 0 16 0V5" />
+                        <path d="M4 12a8 3 0 0 0 16 0" />
+
+                    </svg>
+
+                </div>
+
+            </div>
 
             <strong
                 id="historique-total"
@@ -154,11 +236,31 @@
         </article>
 
 
-        <article class="historique-stat-card">
+        <!-- Valeur minimale -->
 
-            <span class="historique-stat-label">
-                Minimum
-            </span>
+        <article class="historique-stat-card historique-stat-minimum">
+
+            <div class="historique-stat-top">
+
+                <span class="historique-stat-label">
+                    Minimum
+                </span>
+
+                <div class="historique-stat-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="M12 4v16" />
+                        <path d="m6 14 6 6 6-6" />
+
+                    </svg>
+
+                </div>
+
+            </div>
 
             <strong
                 id="historique-minimum"
@@ -174,11 +276,30 @@
         </article>
 
 
-        <article class="historique-stat-card">
+        <!-- Valeur moyenne -->
 
-            <span class="historique-stat-label">
-                Moyenne
-            </span>
+        <article class="historique-stat-card historique-stat-moyenne">
+
+            <div class="historique-stat-top">
+
+                <span class="historique-stat-label">
+                    Moyenne
+                </span>
+
+                <div class="historique-stat-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="M3 12h4l3-7 4 14 3-7h4" />
+
+                    </svg>
+
+                </div>
+
+            </div>
 
             <strong
                 id="historique-moyenne"
@@ -194,11 +315,31 @@
         </article>
 
 
-        <article class="historique-stat-card">
+        <!-- Valeur maximale -->
 
-            <span class="historique-stat-label">
-                Maximum
-            </span>
+        <article class="historique-stat-card historique-stat-maximum">
+
+            <div class="historique-stat-top">
+
+                <span class="historique-stat-label">
+                    Maximum
+                </span>
+
+                <div class="historique-stat-icon">
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="M12 20V4" />
+                        <path d="m6 10 6-6 6 6" />
+
+                    </svg>
+
+                </div>
+
+            </div>
 
             <strong
                 id="historique-maximum"
@@ -216,21 +357,41 @@
     </div>
 
 
-    <!-- Graphique historique -->
+    <!-- ==================================================
+         GRAPHIQUE HISTORIQUE
+         ================================================== -->
 
     <div class="panel historique-graphique-panel">
 
         <div class="historique-panel-header">
 
-            <div>
+            <div class="historique-heading">
 
-                <h2 id="historique-titre-graphique">
-                    Évolution de la variable
-                </h2>
+                <div class="historique-heading-icon">
 
-                <p id="historique-periode">
-                    —
-                </p>
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="M3 3v18h18" />
+                        <path d="m6 15 4-5 4 3 6-8" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2 id="historique-titre-graphique">
+                        Évolution de la variable
+                    </h2>
+
+                    <p id="historique-periode">
+                        —
+                    </p>
+
+                </div>
 
             </div>
 
@@ -244,6 +405,7 @@
 
         </div>
 
+
         <div class="historique-chart-wrapper">
 
             <canvas
@@ -254,6 +416,7 @@
 
         </div>
 
+
         <p
             id="historique-info-graphique"
             class="historique-info-graphique"
@@ -262,22 +425,44 @@
     </div>
 
 
-    <!-- Tableau des mesures -->
+    <!-- ==================================================
+         TABLEAU DES MESURES
+         ================================================== -->
 
     <div class="panel historique-table-panel">
 
         <div class="historique-panel-header">
 
-            <div>
+            <div class="historique-heading">
 
-                <h2>Mesures enregistrées</h2>
+                <div class="historique-heading-icon">
 
-                <p>
-                    Consultation détaillée des données
-                    historiques.
-                </p>
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M3 9h18M3 15h18M10 3v18" />
+
+                    </svg>
+
+                </div>
+
+                <div>
+
+                    <h2>Mesures enregistrées</h2>
+
+                    <p>
+                        Consultation détaillée des données historiques.
+                    </p>
+
+                </div>
 
             </div>
+
+
+            <!-- Nombre de mesures par page -->
 
             <div class="historique-page-size">
 
@@ -289,9 +474,7 @@
 
                     <option value="25">25</option>
 
-                    <option value="50" selected>
-                        50
-                    </option>
+                    <option value="50" selected>50</option>
 
                     <option value="100">100</option>
 
@@ -316,13 +499,13 @@
 
                     <tr>
 
-                        <th>Horodatage</th>
+                        <th scope="col">Horodatage</th>
 
-                        <th>Variable</th>
+                        <th scope="col">Variable</th>
 
-                        <th>Valeur</th>
+                        <th scope="col">Valeur</th>
 
-                        <th>Unité</th>
+                        <th scope="col">Unité</th>
 
                     </tr>
 
@@ -345,7 +528,9 @@
         </div>
 
 
-        <!-- Pagination -->
+        <!-- ==================================================
+             PAGINATION
+             ================================================== -->
 
         <div class="historique-pagination">
 
@@ -355,6 +540,8 @@
 
             <div class="historique-pagination-controls">
 
+                <!-- Première page -->
+
                 <button
                     type="button"
                     id="historique-premiere-page"
@@ -363,8 +550,21 @@
                     aria-label="Première page"
                     disabled
                 >
-                    &laquo;
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="m11 17-5-5 5-5" />
+                        <path d="m18 17-5-5 5-5" />
+
+                    </svg>
+
                 </button>
+
+
+                <!-- Page précédente -->
 
                 <button
                     type="button"
@@ -374,12 +574,25 @@
                     aria-label="Page précédente"
                     disabled
                 >
-                    &lsaquo;
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="m15 18-6-6 6-6" />
+
+                    </svg>
+
                 </button>
+
 
                 <span id="historique-page-actuelle">
                     Page 1 / 1
                 </span>
+
+
+                <!-- Page suivante -->
 
                 <button
                     type="button"
@@ -389,8 +602,20 @@
                     aria-label="Page suivante"
                     disabled
                 >
-                    &rsaquo;
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="m9 18 6-6-6-6" />
+
+                    </svg>
+
                 </button>
+
+
+                <!-- Dernière page -->
 
                 <button
                     type="button"
@@ -400,7 +625,17 @@
                     aria-label="Dernière page"
                     disabled
                 >
-                    &raquo;
+
+                    <svg viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+
+                        <path d="m6 17 5-5-5-5" />
+                        <path d="m13 17 5-5-5-5" />
+
+                    </svg>
+
                 </button>
 
             </div>

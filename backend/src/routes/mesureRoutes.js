@@ -179,10 +179,35 @@ router.get("/latest", async (req, res, next) => {
             ORDER BY v.id
         `);
 
-        res.json(mesures.map(mesure => ({
-            ...mesure,
-            active: Boolean(mesure.active)
-        })));
+        res.json(mesures.map(mesure => {
+
+            const active = Boolean(mesure.active);
+
+            const etat = obtenirEtatCommunication(
+                mesure.variable_id
+            );
+
+            return {
+                ...mesure,
+                active,
+
+                statut_communication: !active
+                    ? "inactif"
+                    : etat?.statut === "inactif"
+                        ? "en_attente"
+                        : etat?.statut ?? "en_attente",
+
+                acquisition_suspendue:
+                    active && Boolean(
+                        etat?.acquisition_suspendue
+                    ),
+
+                prochaine_tentative:
+                    active
+                        ? etat?.prochaine_tentative ?? null
+                        : null
+            };
+        }));
 
     } catch (error) {
         next(error);
@@ -364,7 +389,17 @@ router.get("/communications", async (req, res, next) => {
                     etat?.total_erreurs ?? 0,
 
                 erreur_stockage:
-                    etat?.erreur_stockage ?? null
+                    etat?.erreur_stockage ?? null,
+
+                acquisition_suspendue:
+                    active && Boolean(
+                        etat?.acquisition_suspendue
+                    ),
+
+                prochaine_tentative:
+                    active
+                        ? etat?.prochaine_tentative ?? null
+                        : null
             };
         });
 

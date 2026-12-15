@@ -1,13 +1,16 @@
+
 <!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Tableau de bord | SI de l'Usine Connectée</title>
+    <title>Tableau de bord | InduFlow</title>
+
+    <link rel="icon" type="image/svg+xml" href="libs/favicon.svg" />
 
     <!-- Feuilles de style -->
-    <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/dashboard.css?v=configuration-1" />
     <link rel="stylesheet" href="css/historique.css" />
     <link rel="stylesheet" href="css/administration.css" />
 
@@ -15,7 +18,7 @@
     <script src="libs/chart.umd.min.js" defer></script>
 
     <!-- Modules JavaScript -->
-    <script src="js/dashboard.js" defer></script>
+    <script src="js/dashboard.js?v=configuration-1" defer></script>
     <script src="js/supervision.js" defer></script>
     <script src="js/communications.js" defer></script>
     <script src="js/historique.js" defer></script>
@@ -29,10 +32,10 @@
 
       <div class="brand">
 
-        <div class="brand-logo">SI</div>
+        <div class="brand-logo" aria-hidden="true"></div>
 
         <div>
-          <h2>Usine Connectée</h2>
+          <h2>Indu<span class="brand-accent">Flow</span></h2>
           <span>Supervision industrielle</span>
         </div>
 
@@ -66,7 +69,7 @@
       </nav>
 
       <div class="sidebar-footer">
-        <span>SI de l'Usine Connectée</span>
+        <span>InduFlow</span>
         <small>Version 1.0</small>
       </div>
 
@@ -163,7 +166,7 @@
             <article class="stat-card">
 
               <span class="stat-label">
-                Erreurs de communication
+                Variables en défaut
               </span>
 
               <strong id="total-erreurs">—</strong>
@@ -185,7 +188,7 @@
 
               <div>
 
-                <h2>Supervision en temps réel</h2>
+                <h2>Supervision des variables</h2>
 
                 <p>
                   Visualisation des variables industrielles.
@@ -470,7 +473,7 @@
                 </div>
 
 
-                <!-- Facteur d'échelle -->
+                                <!-- Facteur d'échelle -->
 
                 <div class="form-group">
 
@@ -494,39 +497,19 @@
                 </div>
 
 
-                <!-- Décalage de la valeur -->
+                <!-- Formule de conversion -->
 
-                <div class="form-group">
+                <div class="conversion-info">
 
-                  <label for="decalage">
-                    Décalage
-                  </label>
+                  <strong>Formule de conversion</strong>
 
-                  <input
-                    type="number"
-                    id="decalage"
-                    value="0"
-                    step="any"
-                    placeholder="Ex : -5"
-                    required
-                  />
-
-                  <small>
-                    Correction ajoutée après la multiplication.
-                  </small>
+                  <span>
+                    Valeur physique = Valeur brute × Facteur d'échelle
+                  </span>
 
                 </div>
 
               </div>
-
-
-              <!-- Information sur la conversion -->
-
-              <p>
-                <strong>Conversion :</strong>
-                Valeur physique = Valeur brute × Facteur d'échelle
-                + Décalage.
-              </p>
 
 
               <!-- Activation de l'acquisition -->

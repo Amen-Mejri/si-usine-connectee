@@ -10,6 +10,7 @@ const pages = document.querySelectorAll(".page");
 const variableForm = document.getElementById("variable-form");
 const variableMessage = document.getElementById("variable-message");
 const cancelVariable = document.getElementById("cancel-variable");
+
 const configurationPanel = document.getElementById(
     "configuration-form-panel"
 );
@@ -32,6 +33,14 @@ const titresPages = {
     configuration: "Configuration",
     historique: "Historique",
     administration: "Administration"
+};
+
+// Libellés des types de registres
+const typesRegistres = {
+    holding_register: "Holding Register",
+    input_register: "Input Register",
+    coil: "Coil",
+    discrete_input: "Discrete Input"
 };
 
 
@@ -290,14 +299,14 @@ function recupererFormulaire() {
 
         unite: document.getElementById("unite").value.trim(),
 
-        // Paramètres de conversion de la valeur brute
+        // Conversion de la valeur brute
         facteur_echelle: document.getElementById(
             "facteur-echelle"
         ).valueAsNumber,
 
-        decalage: document.getElementById(
-            "decalage"
-        ).valueAsNumber,
+        // Décalage fixé à zéro pour conserver
+        // la compatibilité avec le backend.
+        decalage: 0,
 
         active: document.getElementById(
             "variable-active"
@@ -325,9 +334,8 @@ function reinitialiserFormulaire() {
 
     document.getElementById("variable-id").value = "";
 
-    // Paramètres de conversion par défaut
+    // Facteur de conversion par défaut
     document.getElementById("facteur-echelle").value = "1";
-    document.getElementById("decalage").value = "0";
 
     document.getElementById("form-title").textContent =
         "Ajouter une variable";
@@ -336,6 +344,7 @@ function reinitialiserFormulaire() {
         "Ajouter la variable";
 
     variableMessage.textContent = "";
+    variableMessage.className = "";
 }
 
 
@@ -366,7 +375,7 @@ variableForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    // Vérification des paramètres de conversion
+    // Vérification du facteur d'échelle
     if (!Number.isFinite(variable.facteur_echelle)) {
 
         afficherMessage(
@@ -377,17 +386,34 @@ variableForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    if (!Number.isFinite(variable.decalage)) {
+    const id = document.getElementById("variable-id").value;
 
-        afficherMessage(
-            "Le décalage est invalide.",
-            "error"
+    // Protection des anciennes configurations
+    // contenant un décalage différent de zéro.
+
+    if (id) {
+
+        const ancienneVariable = variables.find(
+            v => String(v.id) === String(id)
         );
 
-        return;
-    }
+        if (
+            ancienneVariable &&
+            Number(ancienneVariable.decalage ?? 0) !== 0
+        ) {
 
-    const id = document.getElementById("variable-id").value;
+            const confirmation = confirm(
+                "Cette variable possède un ancien décalage " +
+                "différent de zéro. L'enregistrement de cette " +
+                "configuration remettra ce décalage à zéro. " +
+                "Voulez-vous continuer ?"
+            );
+
+            if (!confirmation) {
+                return;
+            }
+        }
+    }
 
     definirOperationEnCours(true);
 
@@ -446,11 +472,20 @@ function afficherVariables() {
 
             const ligne = document.createElement("tr");
 
+            const nom = String(variable.nom || "");
+
+            const nomFormate =
+                nom.charAt(0).toUpperCase() + nom.slice(1);
+
+            const typeRegistre =
+                typesRegistres[variable.type_registre] ||
+                variable.type_registre;
+
             const valeurs = [
-                variable.nom,
+                nomFormate,
                 variable.adresse_ip,
                 variable.port,
-                `${variable.type_registre} : ${variable.adresse_registre}`,
+                `${typeRegistre} : ${variable.adresse_registre}`,
                 `${variable.frequence} s`,
                 variable.unite || "—"
             ];
@@ -572,12 +607,9 @@ function modifierVariable(id) {
     document.getElementById("unite").value =
         variable.unite ?? "";
 
-    // Charger les paramètres de conversion
+    // Charger le facteur de conversion
     document.getElementById("facteur-echelle").value =
         variable.facteur_echelle ?? 1;
-
-    document.getElementById("decalage").value =
-        variable.decalage ?? 0;
 
     document.getElementById("variable-active").checked =
         variable.active;
@@ -590,6 +622,7 @@ function modifierVariable(id) {
         "Enregistrer les modifications";
 
     variableMessage.textContent = "";
+    variableMessage.className = "";
 
     configurationPanel.scrollIntoView({
         behavior: "smooth"

@@ -1,49 +1,116 @@
-/* ==============================
-   Module Historique
-   ============================== */
+
+/* ==================================================
+   INDUFLOW - MODULE HISTORIQUE
+   ================================================== */
 
 #historique {
     --historique-primary: #2563eb;
     --historique-primary-hover: #1d4ed8;
-    --historique-text: #1e293b;
+    --historique-text: #0f172a;
     --historique-muted: #64748b;
     --historique-border: #e2e8f0;
     --historique-background: #f8fafc;
+    --historique-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --historique-transition: 180ms ease;
 }
 
 
-/* ==============================
-   Panneau de recherche
-   ============================== */
+/* ==================================================
+   PANNEAUX
+   ================================================== */
+
+#historique .historique-filtres,
+#historique .historique-graphique-panel,
+#historique .historique-table-panel,
+#historique .historique-etat-vide {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid var(--historique-border);
+    border-radius: 16px;
+    box-shadow: var(--historique-shadow);
+}
 
 #historique .historique-filtres {
     margin-bottom: 24px;
+    padding: 26px;
 }
 
-#historique .historique-filtres h2 {
-    margin: 0 0 8px;
-    font-size: 18px;
-    font-weight: 600;
+#historique .historique-graphique-panel,
+#historique .historique-table-panel {
+    margin: 0;
+    padding: 26px;
+}
+
+
+/* ==================================================
+   EN-TÊTES DES PANNEAUX
+   ================================================== */
+
+#historique .historique-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+#historique .historique-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 44px;
+    height: 44px;
+
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 11px;
+}
+
+#historique .historique-heading-icon svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+
+#historique .historique-heading h2 {
+    margin: 0 0 5px;
     color: var(--historique-text);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
 }
 
-#historique .historique-description {
-    margin: 0 0 24px;
-    font-size: 14px;
-    line-height: 1.6;
+#historique .historique-heading p {
+    margin: 0;
     color: var(--historique-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#historique .historique-filtres > .historique-heading {
+    margin-bottom: 26px;
+}
+
+#historique .historique-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 26px;
 }
 
 
-/* ==============================
-   Formulaire de recherche
-   ============================== */
+/* ==================================================
+   FORMULAIRE DE RECHERCHE
+   ================================================== */
 
 #historique .historique-form-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
     align-items: end;
+    gap: 22px;
 }
 
 #historique .form-group {
@@ -55,9 +122,11 @@
 }
 
 #historique .form-group label {
+    margin: 0;
+    color: #334155;
     font-size: 13px;
     font-weight: 600;
-    color: #334155;
+    text-align: left;
 }
 
 #historique .form-group input,
@@ -65,24 +134,35 @@
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    height: 44px;
-    padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #ffffff;
+    height: 46px;
+    padding: 11px 14px;
+
+    background: #f8fafc;
+    border: 1px solid #dbe3ed;
+    border-radius: 9px;
+
     color: var(--historique-text);
     font-family: inherit;
     font-size: 14px;
+
     outline: none;
+
     transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+        border-color var(--historique-transition),
+        background-color var(--historique-transition),
+        box-shadow var(--historique-transition);
+}
+
+#historique .form-group input:hover,
+#historique .form-group select:hover {
+    border-color: #94a3b8;
 }
 
 #historique .form-group input:focus,
 #historique .form-group select:focus {
+    background: #ffffff;
     border-color: var(--historique-primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
 }
 
 #historique .form-group select,
@@ -90,23 +170,29 @@
     cursor: pointer;
 }
 
-#historique input[type="datetime-local"]
-::-webkit-calendar-picker-indicator {
+#historique input[type="datetime-local"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     opacity: 0.65;
 }
 
+#historique .form-group input:disabled,
+#historique .form-group select:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
 
-/* ==============================
-   Boutons de recherche et d'export
-   ============================== */
+
+/* ==================================================
+   BOUTONS DE RECHERCHE ET D'EXPORT
+   ================================================== */
 
 #historique .historique-actions {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 24px;
+    margin-top: 26px;
 }
 
 #historique .historique-btn-primary,
@@ -114,50 +200,81 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 42px;
+    gap: 9px;
+
+    min-width: 160px;
+    min-height: 44px;
     padding: 11px 22px;
-    border-radius: 8px;
+
+    border-radius: 9px;
+
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
+
     cursor: pointer;
+
     transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+        background-color var(--historique-transition),
+        border-color var(--historique-transition),
+        box-shadow var(--historique-transition),
+        transform var(--historique-transition);
 }
 
 
 /* Bouton Rechercher */
 
 #historique .historique-btn-primary {
-    min-width: 140px;
-    border: 1px solid var(--historique-primary);
-    background: var(--historique-primary);
+    background: #2563eb;
+    border: 1px solid #2563eb;
     color: #ffffff;
+
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.15);
 }
 
 #historique .historique-btn-primary:hover:not(:disabled) {
-    background: var(--historique-primary-hover);
-    border-color: var(--historique-primary-hover);
-    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.18);
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.22);
+    transform: translateY(-1px);
 }
 
 
 /* Bouton Exporter CSV */
 
 #historique .historique-btn-secondary {
-    min-width: 140px;
-    border: 1px solid #cbd5e1;
     background: #ffffff;
+    border: 1px solid #cbd5e1;
     color: #334155;
 }
 
 #historique .historique-btn-secondary:hover:not(:disabled) {
     background: #eff6ff;
-    border-color: var(--historique-primary);
-    color: var(--historique-primary);
+    border-color: #2563eb;
+    color: #2563eb;
+    transform: translateY(-1px);
+}
+
+
+/* Icônes des boutons */
+
+#historique .historique-btn-primary::before,
+#historique .historique-btn-secondary::before {
+    content: "";
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    background: currentColor;
+}
+
+#historique .historique-btn-primary::before {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+
+#historique .historique-btn-secondary::before {
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4'/%3E%3C/svg%3E")
+        center / contain no-repeat;
 }
 
 
@@ -168,36 +285,34 @@
     opacity: 0.5;
     cursor: not-allowed;
     box-shadow: none;
+    transform: none;
 }
-
-
-/* Navigation au clavier */
 
 #historique button:focus-visible,
 #historique select:focus-visible {
-    outline: 2px solid var(--historique-primary);
+    outline: 2px solid #2563eb;
     outline-offset: 3px;
 }
 
 
-/* ==============================
-   Messages d'information
-   ============================== */
+/* ==================================================
+   MESSAGES D'INFORMATION
+   ================================================== */
 
 #historique .historique-message {
-    margin-top: 18px;
-    padding: 12px 16px;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
+    margin-top: 20px;
+    padding: 13px 16px;
+
     background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 9px;
+
     color: #1d4ed8;
     font-size: 13px;
-    line-height: 1.5;
+    font-weight: 500;
+    line-height: 1.6;
     overflow-wrap: anywhere;
 }
-
-
-/* Message de succès */
 
 #historique .historique-message.success {
     background: #f0fdf4;
@@ -205,17 +320,11 @@
     color: #15803d;
 }
 
-
-/* Message d'erreur */
-
 #historique .historique-message.error {
     background: #fef2f2;
     border-color: #fecaca;
     color: #b91c1c;
 }
-
-
-/* Message d'avertissement */
 
 #historique .historique-message.warning {
     background: #fffbeb;
@@ -224,39 +333,61 @@
 }
 
 
-/* ==============================
-   État initial / absence de données
-   ============================== */
+/* ==================================================
+   ÉTAT INITIAL / ABSENCE DE DONNÉES
+   ================================================== */
 
 #historique .historique-etat-vide {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 220px;
-    padding: 32px 24px;
+
+    min-height: 260px;
+    padding: 36px 24px;
+
     text-align: center;
+}
+
+#historique .historique-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 68px;
+    height: 68px;
+    margin-bottom: 20px;
+
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 18px;
+}
+
+#historique .historique-empty-icon svg {
+    width: 32px;
+    height: 32px;
 }
 
 #historique .historique-etat-vide h3 {
     margin: 0 0 10px;
-    font-size: 17px;
-    font-weight: 600;
-    color: #475569;
+    color: #334155;
+    font-size: 18px;
+    font-weight: 700;
 }
 
 #historique .historique-etat-vide p {
     max-width: 420px;
     margin: 0;
+
+    color: #64748b;
     font-size: 14px;
     line-height: 1.7;
-    color: #94a3b8;
 }
 
 
-/* ==============================
-   Conteneur des résultats
-   ============================== */
+/* ==================================================
+   CONTENEUR DES RÉSULTATS
+   ================================================== */
 
 #historique #historique-resultats {
     display: flex;
@@ -266,9 +397,9 @@
 }
 
 
-/* ==============================
-   Cartes statistiques
-   ============================== */
+/* ==================================================
+   CARTES STATISTIQUES
+   ================================================== */
 
 #historique .historique-stats-grid {
     display: grid;
@@ -279,79 +410,123 @@
 #historique .historique-stat-card {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+
     min-width: 0;
-    min-height: 125px;
+    min-height: 156px;
     padding: 20px;
-    border: 1px solid var(--historique-border);
-    border-radius: 12px;
+
     background: #ffffff;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+
+    box-shadow: var(--historique-shadow);
+
+    transition:
+        transform var(--historique-transition),
+        box-shadow var(--historique-transition);
+}
+
+#historique .historique-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+}
+
+#historique .historique-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
 }
 
 #historique .historique-stat-label {
+    color: #64748b;
     font-size: 13px;
-    font-weight: 500;
-    color: var(--historique-muted);
+    font-weight: 600;
+    line-height: 1.5;
 }
 
 #historique .historique-stat-value {
     display: block;
-    font-size: clamp(20px, 2.2vw, 28px);
-    font-weight: 700;
+
+    color: #0f172a;
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
     line-height: 1.25;
-    color: var(--historique-text);
+
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
 
 #historique .historique-stat-description {
     margin-top: auto;
+
+    color: #64748b;
     font-size: 12px;
     line-height: 1.5;
-    color: #94a3b8;
 }
 
 
-/* ==============================
-   En-tête des panneaux
-   ============================== */
+/* Icônes statistiques */
 
-#historique .historique-panel-header {
+#historique .historique-stat-icon {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 24px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 11px;
 }
 
-#historique .historique-panel-header h2 {
-    margin: 0 0 6px;
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--historique-text);
-}
-
-#historique .historique-panel-header p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--historique-muted);
+#historique .historique-stat-icon svg {
+    width: 22px;
+    height: 22px;
 }
 
 
-/* ==============================
-   Graphique historique
-   ============================== */
+/* Nombre de mesures */
 
-#historique .historique-graphique-panel {
-    min-width: 0;
-    margin: 0;
+#historique .historique-stat-total .historique-stat-icon {
+    background: #eff6ff;
+    color: #2563eb;
 }
+
+
+/* Minimum */
+
+#historique .historique-stat-minimum .historique-stat-icon {
+    background: #ecfeff;
+    color: #0891b2;
+}
+
+
+/* Moyenne */
+
+#historique .historique-stat-moyenne .historique-stat-icon {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+
+/* Maximum */
+
+#historique .historique-stat-maximum .historique-stat-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+
+/* ==================================================
+   GRAPHIQUE HISTORIQUE
+   ================================================== */
 
 #historique .historique-chart-wrapper {
     position: relative;
+
     width: 100%;
     height: 340px;
     min-width: 0;
@@ -363,34 +538,48 @@
 }
 
 #historique .historique-info-graphique {
-    margin: 16px 0 0;
+    margin: 20px 0 0;
+    padding-top: 16px;
+
+    border-top: 1px solid #e2e8f0;
+
+    color: #64748b;
     font-size: 12px;
-    line-height: 1.6;
-    color: var(--historique-muted);
+    line-height: 1.7;
 }
 
 
-/* ==============================
-   Indicateur d'agrégation
-   ============================== */
+/* Indicateur d'agrégation */
 
 #historique .historique-aggregation {
     display: inline-flex;
     align-items: center;
-    padding: 6px 12px;
+    gap: 7px;
+
+    padding: 7px 12px;
+
+    background: #eff6ff;
     border: 1px solid #bfdbfe;
     border-radius: 20px;
-    background: #eff6ff;
+
     color: #1d4ed8;
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
 }
 
+#historique .historique-aggregation::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
 
-/* ==============================
-   Sélection du nombre de mesures
-   ============================== */
+
+/* ==================================================
+   NOMBRE DE MESURES PAR PAGE
+   ================================================== */
 
 #historique .historique-page-size {
     display: flex;
@@ -399,54 +588,60 @@
 }
 
 #historique .historique-page-size label {
+    color: #64748b;
     font-size: 13px;
-    color: var(--historique-muted);
+    font-weight: 500;
     white-space: nowrap;
 }
 
 #historique .historique-page-size select {
-    min-width: 75px;
-    height: 36px;
-    padding: 6px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    background: #ffffff;
+    min-width: 80px;
+    height: 38px;
+    padding: 7px 12px;
+
+    background: #f8fafc;
+    border: 1px solid #dbe3ed;
+    border-radius: 8px;
+
     color: #334155;
     font-family: inherit;
     font-size: 13px;
+
     outline: none;
     cursor: pointer;
 }
 
 #historique .historique-page-size select:focus {
-    border-color: var(--historique-primary);
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
 }
 
 
-/* ==============================
-   Tableau des mesures
-   ============================== */
-
-#historique .historique-table-panel {
-    min-width: 0;
-    margin: 0;
-}
+/* ==================================================
+   TABLEAU DES MESURES
+   ================================================== */
 
 #historique .historique-table-wrapper {
     width: 100%;
     max-height: 560px;
     overflow: auto;
-    border: 1px solid var(--historique-border);
-    border-radius: 9px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f8fafc;
 }
 
 #historique .historique-table {
     width: 100%;
     min-width: 550px;
+
     border-collapse: separate;
     border-spacing: 0;
+
     font-size: 13px;
-    text-align: left;
+    text-align: center;
 }
 
 
@@ -456,22 +651,30 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--historique-border);
+
+    padding: 15px 18px;
+
     background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+
     color: #475569;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+
+    text-align: center;
     white-space: nowrap;
 }
 
 
-/* Cellules du tableau */
+/* Cellules */
 
 #historique .historique-table tbody td {
-    padding: 13px 18px;
+    padding: 14px 18px;
+
     border-bottom: 1px solid #f1f5f9;
+
     color: #334155;
+    text-align: center;
     vertical-align: middle;
 }
 
@@ -480,7 +683,7 @@
 }
 
 
-/* Alternance des lignes */
+/* Alternance et survol des lignes */
 
 #historique .historique-table tbody tr:nth-child(even) {
     background: #f8fafc;
@@ -491,7 +694,7 @@
 }
 
 
-/* Colonne Horodatage */
+/* Horodatage */
 
 #historique .historique-table tbody td:nth-child(1) {
     color: #475569;
@@ -500,131 +703,144 @@
 }
 
 
-/* Colonne Variable */
+/* Variable */
 
 #historique .historique-table tbody td:nth-child(2) {
-    font-weight: 500;
+    font-weight: 600;
     overflow-wrap: anywhere;
 }
 
 
-/* Colonne Valeur */
-
-#historique .historique-table th:nth-child(3),
-#historique .historique-table td:nth-child(3) {
-    text-align: right;
-}
+/* Valeur */
 
 #historique .historique-table tbody td:nth-child(3) {
-    font-weight: 600;
+    color: #0f172a;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--historique-text);
 }
 
 
-/* Colonne Unité */
-
-#historique .historique-table th:nth-child(4),
-#historique .historique-table td:nth-child(4) {
-    text-align: center;
-}
+/* Unité */
 
 #historique .historique-table tbody td:nth-child(4) {
-    color: var(--historique-muted);
+    color: #64748b;
+    font-weight: 500;
 }
 
 
-/* Tableau sans données */
+/* Tableau vide */
 
-#historique .historique-table td[colspan] {
-    padding: 40px 20px;
-    text-align: center;
-    color: #94a3b8;
+#historique .historique-table tbody td[colspan] {
+    padding: 42px 20px;
+
+    color: #64748b;
     font-weight: 400;
+
+    text-align: center;
     white-space: normal;
 }
 
 
-/* ==============================
-   Pagination
-   ============================== */
+/* ==================================================
+   PAGINATION
+   ================================================== */
 
 #historique .historique-pagination {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
+
     gap: 16px;
-    margin-top: 20px;
+    margin-top: 22px;
 }
 
 #historique #historique-pagination-info {
+    color: #64748b;
     font-size: 13px;
-    color: var(--historique-muted);
+    font-weight: 500;
 }
 
 #historique .historique-pagination-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
 }
 
 #historique .historique-pagination-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+
+    width: 36px;
+    height: 36px;
     padding: 0;
-    border: 1px solid var(--historique-border);
-    border-radius: 7px;
+
     background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
     color: #334155;
-    font-family: inherit;
-    font-size: 20px;
-    line-height: 1;
+
     cursor: pointer;
+
     transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease;
+        background-color var(--historique-transition),
+        border-color var(--historique-transition),
+        color var(--historique-transition);
+}
+
+#historique .historique-pagination-btn svg {
+    width: 17px;
+    height: 17px;
+    pointer-events: none;
 }
 
 #historique .historique-pagination-btn:hover:not(:disabled) {
     background: #eff6ff;
-    border-color: var(--historique-primary);
-    color: var(--historique-primary);
+    border-color: #2563eb;
+    color: #2563eb;
 }
 
 #historique .historique-pagination-btn:disabled {
     background: #f8fafc;
+    border-color: #e2e8f0;
     color: #cbd5e1;
     cursor: not-allowed;
 }
 
 #historique #historique-page-actuelle {
-    min-width: 95px;
-    padding: 0 8px;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 105px;
+    min-height: 36px;
+    padding: 6px 12px;
+
+    background: #eff6ff;
+    border-radius: 8px;
+
+    color: #1d4ed8;
     font-size: 13px;
-    font-weight: 500;
-    color: #475569;
+    font-weight: 600;
+
     white-space: nowrap;
 }
 
 
-/* ==============================
-   Gestion de la visibilité
-   ============================== */
+/* ==================================================
+   GESTION DE LA VISIBILITÉ
+   ================================================== */
 
 #historique [hidden] {
     display: none !important;
 }
 
 
-/* ==============================
-   Adaptation aux écrans moyens
-   ============================== */
+/* ==================================================
+   ADAPTATION AUX ÉCRANS MOYENS
+   ================================================== */
 
 @media (max-width: 1200px) {
 
@@ -642,9 +858,9 @@
 }
 
 
-/* ==============================
-   Adaptation aux tablettes
-   ============================== */
+/* ==================================================
+   ADAPTATION AUX TABLETTES
+   ================================================== */
 
 @media (max-width: 900px) {
 
@@ -653,7 +869,7 @@
     }
 
     #historique .historique-stat-card {
-        min-height: 110px;
+        min-height: 135px;
         padding: 16px;
     }
 
@@ -664,11 +880,17 @@
 }
 
 
-/* ==============================
-   Adaptation aux petits écrans
-   ============================== */
+/* ==================================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ================================================== */
 
 @media (max-width: 600px) {
+
+    #historique .historique-filtres,
+    #historique .historique-graphique-panel,
+    #historique .historique-table-panel {
+        padding: 18px;
+    }
 
     #historique .historique-form-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -690,16 +912,39 @@
     }
 
     #historique .historique-stat-card {
-        min-height: 100px;
+        min-height: 130px;
         padding: 14px;
     }
 
     #historique .historique-stat-value {
-        font-size: 21px;
+        font-size: 22px;
+    }
+
+    #historique .historique-stat-label {
+        font-size: 12px;
     }
 
     #historique .historique-stat-description {
         font-size: 11px;
+    }
+
+    #historique .historique-stat-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    #historique .historique-stat-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    #historique .historique-heading-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    #historique .historique-heading h2 {
+        font-size: 16px;
     }
 
     #historique .historique-chart-wrapper {
@@ -721,10 +966,17 @@
     }
 }
 
+@media (max-width: 380px) {
 
-/* ==============================
-   Réduction des animations
-   ============================== */
+    #historique .historique-stats-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* ==================================================
+   ACCESSIBILITÉ
+   ================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -732,5 +984,9 @@
     #historique *::before,
     #historique *::after {
         transition: none !important;
+    }
+
+    #historique .historique-stat-card:hover {
+        transform: none;
     }
 }

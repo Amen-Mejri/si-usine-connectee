@@ -1,31 +1,91 @@
-/* Styles généraux de l'application */
+/* ==================================================
+   INDUFLOW - STYLES GÉNÉRAUX DE L'APPLICATION
+   ================================================== */
 
 :root {
+
+  /* Couleurs principales */
+
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
+  --color-primary-light: #eff6ff;
+
+  /* Arrière-plans */
+
   --color-background: #0f172a;
   --color-surface: #ffffff;
-  --color-text: #1e293b;
+  --color-surface-secondary: #f8fafc;
+
+  /* Couleurs du texte */
+
+  --color-text: #0f172a;
   --color-text-secondary: #64748b;
-  --color-border: #cbd5e1;
+
+  /* Bordures */
+
+  --color-border: #e2e8f0;
+
+  /* Couleurs des états */
+
+  --color-success: #16a34a;
+  --color-warning: #d97706;
   --color-error: #dc2626;
 
+  /* Rayons des bordures */
+
+  --border-radius-sm: 8px;
   --border-radius: 12px;
-  --font-family: "Segoe UI", Arial, sans-serif;
+  --border-radius-lg: 16px;
+
+  /* Ombres */
+
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  /* Typographie */
+
+  --font-family: "Inter", "Segoe UI", -apple-system,
+    BlinkMacSystemFont, Arial, sans-serif;
+
+  /* Transitions */
+
+  --transition: 180ms ease;
 }
 
-* {
+
+/* ==================================================
+   RÉINITIALISATION DES STYLES
+   ================================================== */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
 }
 
 body {
   margin: 0;
   font-family: var(--font-family);
   color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
 }
 
+
+/* ==================================================
+   ÉLÉMENTS DE FORMULAIRE
+   ================================================== */
+
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -38,6 +98,36 @@ button:disabled {
   opacity: 0.7;
 }
 
+
+/* ==================================================
+   VISIBILITÉ DES ÉLÉMENTS
+   ================================================== */
+
 [hidden] {
   display: none !important;
+}
+
+
+/* ==================================================
+   SÉLECTION DU TEXTE
+   ================================================== */
+
+::selection {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+
+/* ==================================================
+   ACCESSIBILITÉ
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
