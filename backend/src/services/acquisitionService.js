@@ -6,16 +6,24 @@ const {
     nettoyerConnexions
 } = require("./modbusService");
 
+
 // Liste des tâches d'acquisition actives
+
 const taches = new Map();
 
+
 // États de communication des variables
+
 const etatsCommunication = new Map();
 
+
 // Intervalle de synchronisation des configurations
+
 const INTERVALLE_SYNCHRONISATION = 2000;
 
+
 // Paramètres de suspension automatique
+
 const SEUIL_ERREURS_CONSECUTIVES = 3;
 const INTERVALLE_RECONNEXION = 30000;
 
@@ -41,6 +49,7 @@ function initialiserEtatCommunication(variable) {
         erreur_stockage: null,
 
         // Informations de suspension automatique
+
         acquisition_suspendue: false,
         prochaine_tentative: null
     };
@@ -78,6 +87,7 @@ async function enregistrerMesure(variable, tache) {
 
     etat.prochaine_tentative = null;
 
+
     /* Lecture Modbus */
 
     try {
@@ -95,6 +105,7 @@ async function enregistrerMesure(variable, tache) {
             throw new Error("Valeur Modbus invalide.");
         }
 
+
         // Détection du rétablissement de la communication
 
         if (etat.acquisition_suspendue) {
@@ -104,6 +115,7 @@ async function enregistrerMesure(variable, tache) {
                 `${variable.nom}. Reprise de l'acquisition normale.`
             );
         }
+
 
         // Communication réussie
 
@@ -124,6 +136,7 @@ async function enregistrerMesure(variable, tache) {
             return;
         }
 
+
         // Erreur de communication Modbus
 
         etat.statut = "erreur";
@@ -138,6 +151,7 @@ async function enregistrerMesure(variable, tache) {
             `[Modbus] ${variable.nom} :`,
             error.message
         );
+
 
         // Suspension automatique après plusieurs échecs
 
@@ -164,11 +178,13 @@ async function enregistrerMesure(variable, tache) {
             }
         }
 
+
         // Aucune mesure n'est enregistrée
         // en cas d'échec de communication
 
         return;
     }
+
 
     /* Enregistrement dans MariaDB */
 
@@ -177,6 +193,7 @@ async function enregistrerMesure(variable, tache) {
         if (tache.arretee) {
             return;
         }
+
 
         // Enregistrement uniquement après
         // une lecture Modbus réussie
@@ -203,6 +220,7 @@ async function enregistrerMesure(variable, tache) {
         if (tache.arretee) {
             return;
         }
+
 
         // Une erreur SQL ne signifie pas
         // que l'automate est déconnecté
@@ -233,6 +251,7 @@ function demarrerTache(variable) {
     };
 
     taches.set(variable.id, tache);
+
 
     async function executer() {
 
@@ -274,6 +293,7 @@ function demarrerTache(variable) {
             );
         }
 
+
         // Date prévue de la prochaine tentative
 
         etat.prochaine_tentative =
@@ -282,10 +302,12 @@ function demarrerTache(variable) {
         tache.timer = setTimeout(executer, delai);
     }
 
+
     console.log(
         `[Acquisition] Tâche démarrée : ` +
         `${variable.nom} (${variable.frequence} s)`
     );
+
 
     // Première acquisition immédiate
 
@@ -319,6 +341,7 @@ function arreterTache(id) {
 
     taches.delete(id);
 
+
     // La connexion TCP n'est pas fermée ici,
     // car elle peut être utilisée par d'autres variables.
 
@@ -336,9 +359,11 @@ function arreterTache(id) {
 function configurationModifiee(ancienne, nouvelle) {
 
     // Détection des modifications de configuration,
-    // y compris les paramètres de conversion
+    // du changement d'automate, des paramètres réseau
+    // et des paramètres de conversion
 
     const champs = [
+        "automate_id",
         "nom",
         "adresse_ip",
         "port",
@@ -372,10 +397,34 @@ async function synchroniserVariables() {
     try {
 
         // Récupération des variables configurées
+        // avec les paramètres réseau de leur automate.
+        //
+        // L'adresse IP et le port sont désormais
+        // récupérés directement depuis automates.
 
-        const variables = await pool.query(
-            `SELECT * FROM variables`
-        );
+        const variables = await pool.query(`
+            SELECT
+                v.id,
+                v.automate_id,
+                v.nom,
+                a.nom AS automate_nom,
+                a.adresse_ip,
+                a.port,
+                v.unit_id,
+                v.type_registre,
+                v.adresse_registre,
+                v.frequence,
+                v.unite,
+                v.facteur_echelle,
+                v.decalage,
+                v.active,
+                v.created_at
+
+            FROM variables v
+
+            INNER JOIN automates a
+                ON v.automate_id = a.id
+        `);
 
         const variablesActives = variables.filter(
             variable => Boolean(variable.active)
@@ -389,6 +438,7 @@ async function synchroniserVariables() {
             variables.map(variable => variable.id)
         );
 
+
         // Arrêter les tâches supprimées ou désactivées
 
         for (const id of taches.keys()) {
@@ -398,6 +448,7 @@ async function synchroniserVariables() {
             }
         }
 
+
         // Supprimer les états des variables supprimées
 
         for (const id of etatsCommunication.keys()) {
@@ -406,6 +457,7 @@ async function synchroniserVariables() {
                 etatsCommunication.delete(id);
             }
         }
+
 
         // Initialiser les variables inactives
 
@@ -431,6 +483,7 @@ async function synchroniserVariables() {
             }
         }
 
+
         // Ajouter ou actualiser les tâches
 
         for (const variable of variablesActives) {
@@ -448,13 +501,16 @@ async function synchroniserVariables() {
                 )
             ) {
 
-                // Redémarrer uniquement la tâche modifiée
+                // Redémarrer uniquement la tâche modifiée.
+                // Une modification de l'adresse IP ou du
+                // port de l'automate est également détectée.
 
                 arreterTache(variable.id);
 
                 demarrerTache(variable);
             }
         }
+
 
         /* ==============================
            Nettoyage des connexions TCP

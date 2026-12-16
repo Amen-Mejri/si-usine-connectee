@@ -1,3 +1,4 @@
+
 const express = require("express");
 const pool = require("../config/database");
 
@@ -64,6 +65,7 @@ function convertirDateSQL(date) {
         return null;
     }
 
+
     // Vérification des dates inexistantes
 
     if (
@@ -107,13 +109,28 @@ function validerPeriode(debut, fin) {
 
 
 // Récupération des informations d'une variable
+// et de son automate associé
 
 async function obtenirVariable(id) {
 
     const variables = await pool.query(
-        `SELECT id, nom, unite, frequence, active
-         FROM variables
-         WHERE id = ?`,
+
+        `SELECT
+            v.id,
+            v.nom,
+            v.automate_id,
+            a.nom AS automate_nom,
+            v.unite,
+            v.frequence,
+            v.active
+
+         FROM variables v
+
+         LEFT JOIN automates a
+            ON v.automate_id = a.id
+
+         WHERE v.id = ?`,
+
         [id]
     );
 
@@ -134,6 +151,7 @@ function formaterCelluleCSV(valeur) {
 
     let texte = String(valeur ?? "");
 
+
     // Protection contre les formules malveillantes
     // lors de l'ouverture du fichier dans Excel
 
@@ -143,6 +161,7 @@ function formaterCelluleCSV(valeur) {
     ) {
         texte = "'" + texte;
     }
+
 
     // Échappement des guillemets
 
@@ -162,12 +181,19 @@ router.get("/latest", async (req, res, next) => {
             SELECT
                 v.id AS variable_id,
                 v.nom,
+                v.automate_id,
+                a.nom AS automate_nom,
                 v.unite,
                 v.frequence,
                 v.active,
                 m.valeur,
                 m.horodatage
+
             FROM variables v
+
+            LEFT JOIN automates a
+                ON v.automate_id = a.id
+
             LEFT JOIN mesures m
                 ON m.id = (
                     SELECT m2.id
@@ -176,6 +202,7 @@ router.get("/latest", async (req, res, next) => {
                     ORDER BY m2.horodatage DESC, m2.id DESC
                     LIMIT 1
                 )
+
             ORDER BY v.id
         `);
 
@@ -210,6 +237,7 @@ router.get("/latest", async (req, res, next) => {
         }));
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -223,22 +251,54 @@ router.get("/statistiques", async (req, res, next) => {
 
     try {
 
+        // Statistiques des variables
+
         const variables = await pool.query(`
             SELECT
                 COUNT(*) AS total_variables,
-                COUNT(
-                    DISTINCT adresse_ip, port, unit_id
-                ) AS total_automates,
+
                 COUNT(
                     CASE WHEN active = TRUE THEN 1 END
                 ) AS variables_actives
+
             FROM variables
         `);
+
+
+        // Nombre réel d'automates configurés.
+        //
+        // Un automate est comptabilisé une seule fois,
+        // indépendamment du nombre de variables
+        // et des Unit ID utilisés.
+
+        const automates = await pool.query(`
+            SELECT COUNT(*) AS total_automates
+            FROM automates
+        `);
+
+
+        // Automates possédant au moins
+        // une variable active
+
+        const automatesSupervises = await pool.query(`
+            SELECT
+                COUNT(DISTINCT automate_id)
+                    AS automates_supervises
+
+            FROM variables
+
+            WHERE active = TRUE
+              AND automate_id IS NOT NULL
+        `);
+
+
+        // Nombre total de mesures enregistrées
 
         const mesures = await pool.query(`
             SELECT COUNT(*) AS total_mesures
             FROM mesures
         `);
+
 
         // Récupération des variables actives
 
@@ -248,9 +308,14 @@ router.get("/statistiques", async (req, res, next) => {
             WHERE active = TRUE
         `);
 
+
         let totalErreurs = 0;
         let variablesConnectees = 0;
         let variablesEnAttente = 0;
+        let variablesSuspendues = 0;
+
+
+        // Analyse des états de communication
 
         for (const variable of variablesActives) {
 
@@ -270,7 +335,15 @@ router.get("/statistiques", async (req, res, next) => {
 
                 variablesEnAttente++;
             }
+
+            if (etat?.acquisition_suspendue) {
+
+                variablesSuspendues++;
+            }
         }
+
+
+        // Construction de la réponse
 
         res.json({
 
@@ -279,7 +352,11 @@ router.get("/statistiques", async (req, res, next) => {
             ),
 
             total_automates: Number(
-                variables[0].total_automates
+                automates[0].total_automates
+            ),
+
+            automates_supervises: Number(
+                automatesSupervises[0].automates_supervises
             ),
 
             variables_actives: Number(
@@ -294,10 +371,13 @@ router.get("/statistiques", async (req, res, next) => {
 
             variables_connectees: variablesConnectees,
 
-            variables_en_attente: variablesEnAttente
+            variables_en_attente: variablesEnAttente,
+
+            variables_suspendues: variablesSuspendues
         });
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -311,20 +391,30 @@ router.get("/communications", async (req, res, next) => {
 
     try {
 
+        // Récupération des variables avec
+        // les informations de leur automate
+
         const variables = await pool.query(`
             SELECT
-                id,
-                nom,
-                adresse_ip,
-                port,
-                unit_id,
-                type_registre,
-                adresse_registre,
-                frequence,
-                unite,
-                active
-            FROM variables
-            ORDER BY id
+                v.id,
+                v.nom,
+                v.automate_id,
+                a.nom AS automate_nom,
+                a.adresse_ip,
+                a.port,
+                v.unit_id,
+                v.type_registre,
+                v.adresse_registre,
+                v.frequence,
+                v.unite,
+                v.active
+
+            FROM variables v
+
+            LEFT JOIN automates a
+                ON v.automate_id = a.id
+
+            ORDER BY v.id
         `);
 
         const communications = variables.map(variable => {
@@ -354,6 +444,10 @@ router.get("/communications", async (req, res, next) => {
                 variable_id: variable.id,
 
                 nom: variable.nom,
+
+                automate_id: variable.automate_id,
+
+                automate_nom: variable.automate_nom,
 
                 adresse_ip: variable.adresse_ip,
 
@@ -406,6 +500,7 @@ router.get("/communications", async (req, res, next) => {
         res.json(communications);
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -487,6 +582,7 @@ router.get("/historique/:id", async (req, res, next) => {
         /* Statistiques de la période complète */
 
         const resultatStatistiques = await pool.query(
+
             `SELECT
                 COUNT(*) AS total_mesures,
                 MIN(valeur) AS minimum,
@@ -494,10 +590,13 @@ router.get("/historique/:id", async (req, res, next) => {
                 MAX(valeur) AS maximum,
                 MIN(horodatage) AS premiere_mesure,
                 MAX(horodatage) AS derniere_mesure
+
              FROM mesures
+
              WHERE variable_id = ?
                AND horodatage >= ?
                AND horodatage < ?`,
+
             [id, dateDebut, dateFin]
         );
 
@@ -517,13 +616,19 @@ router.get("/historique/:id", async (req, res, next) => {
         /* Récupération des mesures paginées */
 
         const mesures = await pool.query(
+
             `SELECT valeur, horodatage
+
              FROM mesures
+
              WHERE variable_id = ?
                AND horodatage >= ?
                AND horodatage < ?
+
              ORDER BY horodatage DESC, id DESC
+
              LIMIT ? OFFSET ?`,
+
             [
                 id,
                 dateDebut,
@@ -554,13 +659,19 @@ router.get("/historique/:id", async (req, res, next) => {
             // lorsque leur nombre est raisonnable.
 
             graphique = await pool.query(
+
                 `SELECT valeur, horodatage
+
                  FROM mesures
+
                  WHERE variable_id = ?
                    AND horodatage >= ?
                    AND horodatage < ?
+
                  ORDER BY horodatage ASC, id ASC
+
                  LIMIT ?`,
+
                 [
                     id,
                     dateDebut,
@@ -594,22 +705,28 @@ router.get("/historique/:id", async (req, res, next) => {
             );
 
             graphique = await pool.query(
+
                 `SELECT
                     MIN(horodatage) AS horodatage,
                     AVG(valeur) AS valeur,
                     MIN(valeur) AS minimum,
                     MAX(valeur) AS maximum,
                     COUNT(*) AS nombre_mesures
+
                  FROM mesures
+
                  WHERE variable_id = ?
                    AND horodatage >= ?
                    AND horodatage < ?
+
                  GROUP BY FLOOR(
                     TIMESTAMPDIFF(
                         SECOND, ?, horodatage
                     ) / ?
                  )
+
                  ORDER BY horodatage ASC`,
+
                 [
                     id,
                     dateDebut,
@@ -696,6 +813,7 @@ router.get("/historique/:id", async (req, res, next) => {
         });
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -753,11 +871,15 @@ router.get("/export/:id", async (req, res, next) => {
         const LIMITE_EXPORT = 100000;
 
         const resultat = await pool.query(
+
             `SELECT COUNT(*) AS total
+
              FROM mesures
+
              WHERE variable_id = ?
                AND horodatage >= ?
                AND horodatage < ?`,
+
             [id, dateDebut, dateFin]
         );
 
@@ -776,6 +898,7 @@ router.get("/export/:id", async (req, res, next) => {
         /* Récupération des mesures */
 
         const mesures = await pool.query(
+
             `SELECT
                 valeur,
                 LEFT(
@@ -785,12 +908,17 @@ router.get("/export/:id", async (req, res, next) => {
                     ),
                     23
                 ) AS horodatage
+
              FROM mesures
+
              WHERE variable_id = ?
                AND horodatage >= ?
                AND horodatage < ?
+
              ORDER BY horodatage ASC, id ASC
+
              LIMIT ?`,
+
             [
                 id,
                 dateDebut,
@@ -856,6 +984,7 @@ router.get("/export/:id", async (req, res, next) => {
             lignes.push(ligne);
         }
 
+
         // BOM UTF-8 pour la reconnaissance
         // des accents et des unités dans Excel.
 
@@ -901,6 +1030,7 @@ router.get("/export/:id", async (req, res, next) => {
         res.send(contenuCSV);
 
     } catch (error) {
+
         next(error);
     }
 });
@@ -946,11 +1076,17 @@ router.get("/:id", async (req, res, next) => {
         }
 
         const mesures = await pool.query(
+
             `SELECT valeur, horodatage
+
              FROM mesures
+
              WHERE variable_id = ?
+
              ORDER BY horodatage DESC, id DESC
+
              LIMIT ?`,
+
             [id, limite]
         );
 
@@ -962,6 +1098,7 @@ router.get("/:id", async (req, res, next) => {
         });
 
     } catch (error) {
+
         next(error);
     }
 });

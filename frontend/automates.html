@@ -1,0 +1,245 @@
+
+<div class="section-heading">
+    <h2>Gestion des automates</h2>
+    <p>Configuration et gestion des équipements industriels.</p>
+</div>
+
+<!-- Indicateurs -->
+
+<div class="stats-grid automates-stats">
+
+    <article class="stat-card automate-stat-total">
+        <span class="stat-label">Automates configurés</span>
+        <strong id="automates-total">—</strong>
+        <span class="stat-description">
+            Équipements enregistrés
+        </span>
+    </article>
+
+    <article class="stat-card automate-stat-supervised">
+        <span class="stat-label">Automates supervisés</span>
+        <strong id="automates-supervises">—</strong>
+        <span class="stat-description">
+            Avec au moins une variable active
+        </span>
+    </article>
+
+    <article class="stat-card automate-stat-variables">
+        <span class="stat-label">Variables associées</span>
+        <strong id="automates-variables">—</strong>
+        <span class="stat-description">
+            Variables liées aux équipements
+        </span>
+    </article>
+
+</div>
+
+
+<!-- Formulaire réservé aux administrateurs -->
+
+<div class="panel" id="automate-form-panel" hidden>
+
+    <h2 id="automate-form-title">Ajouter un automate</h2>
+
+    <p>
+        Renseignez les paramètres réseau de l'équipement industriel.
+    </p>
+
+    <form id="automate-form">
+
+        <input type="hidden" id="automate-id" />
+
+        <div class="form-grid automate-form-grid">
+
+            <div class="form-group">
+
+                <label for="automate-nom">
+                    Nom de l'automate
+                </label>
+
+                <input
+                    type="text"
+                    id="automate-nom"
+                    placeholder="Ex : Zone 1"
+                    maxlength="100"
+                    required
+                />
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="automate-ip">
+                    Adresse IP
+                </label>
+
+                <input
+                    type="text"
+                    id="automate-ip"
+                    placeholder="Ex : 192.168.1.10"
+                    maxlength="45"
+                    autocomplete="off"
+                    required
+                />
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="automate-port">
+                    Port Modbus TCP
+                </label>
+
+                <input
+                    type="number"
+                    id="automate-port"
+                    value="502"
+                    min="1"
+                    max="65535"
+                    required
+                />
+
+            </div>
+
+            <div class="form-group automate-description-group">
+
+                <label for="automate-description">
+                    Description (facultative)
+                </label>
+
+                <textarea
+                    id="automate-description"
+                    maxlength="255"
+                    rows="3"
+                    placeholder="Modèle, emplacement ou fonction de l'automate..."
+                ></textarea>
+
+            </div>
+
+        </div>
+
+        <div class="automate-information">
+
+            <strong>Paramètres de communication</strong>
+
+            <p>
+                L'adresse IP et le port sont partagés par les variables
+                associées à cet automate. Le Unit ID reste configurable
+                individuellement pour chaque variable.
+            </p>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button
+                type="submit"
+                class="btn-primary"
+                id="save-automate"
+            >
+                Ajouter l'automate
+            </button>
+
+            <button
+                type="button"
+                class="btn-secondary"
+                id="cancel-automate"
+            >
+                Annuler
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- Liste des automates -->
+
+<div class="panel">
+
+    <div class="automates-list-header">
+
+        <div>
+
+            <h2>Automates enregistrés</h2>
+
+            <p>
+                Liste des équipements et de leurs paramètres réseau.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="btn-secondary"
+            id="refresh-automates"
+        >
+            Actualiser
+        </button>
+
+    </div>
+
+    <p id="automate-message" role="status" aria-live="polite"></p>
+
+    <div class="automates-toolbar">
+
+        <div class="automates-search">
+
+            <input
+                type="search"
+                id="automates-search"
+                aria-label="Rechercher un automate"
+                placeholder="Rechercher par nom, IP ou description..."
+                autocomplete="off"
+            />
+
+        </div>
+
+        <span id="automates-results-count">
+            Chargement...
+        </span>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="data-table automates-table">
+
+            <thead>
+
+                <tr>
+                    <th>Automate</th>
+                    <th>Adresse IP</th>
+                    <th>Port</th>
+                    <th>Variables</th>
+                    <th>État</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="automates-table-body">
+
+                <tr>
+                    <td colspan="6" class="empty-table">
+                        Chargement des automates...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="automates-footer">
+
+        <span>
+            Un automate associé à des variables ne peut pas être supprimé.
+        </span>
+
+    </div>
+
+</div>

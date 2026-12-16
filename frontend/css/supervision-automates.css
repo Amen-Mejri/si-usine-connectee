@@ -1,0 +1,152 @@
+/* ==================================================
+   INDUFLOW - FILTRAGE DE LA SUPERVISION PAR AUTOMATE
+   ================================================== */
+
+
+/* Barre de filtrage */
+
+#supervision .supervision-filter-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px;
+    margin: 18px 0;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+
+/* Groupe du filtre */
+
+#supervision .supervision-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 280px;
+    max-width: 100%;
+}
+
+#supervision .supervision-filter-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#supervision .supervision-filter-group label::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: var(--primary);
+    mask: var(--icon-cpu) center / contain no-repeat;
+    -webkit-mask: var(--icon-cpu) center / contain no-repeat;
+}
+
+
+/* Liste déroulante */
+
+#supervision #supervision-automate-filter {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 14px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: all var(--transition);
+}
+
+#supervision #supervision-automate-filter:hover {
+    border-color: #94a3b8;
+}
+
+#supervision #supervision-automate-filter:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+
+/* Nombre de variables affichées */
+
+#supervision .supervision-filter-count {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding-bottom: 10px;
+}
+
+
+/* Badge de l'automate */
+
+#supervision .chart-automate-badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 5px 10px;
+    margin: 0 0 10px;
+    border: 1px solid #dbeafe;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+#supervision .chart-automate-badge::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    background: currentColor;
+    mask: var(--icon-cpu) center / contain no-repeat;
+    -webkit-mask: var(--icon-cpu) center / contain no-repeat;
+}
+
+
+/* Cartes filtrées */
+
+#supervision .chart-card[hidden] {
+    display: none !important;
+}
+
+
+/* Aucun résultat */
+
+#supervision .supervision-filter-empty {
+    margin-top: 16px;
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 600px) {
+
+    #supervision .supervision-filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #supervision .supervision-filter-group {
+        width: 100%;
+    }
+
+    #supervision .supervision-filter-count {
+        padding-bottom: 0;
+    }
+}

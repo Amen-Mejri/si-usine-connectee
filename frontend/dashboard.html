@@ -10,19 +10,26 @@
     <link rel="icon" type="image/svg+xml" href="libs/favicon.svg" />
 
     <!-- Feuilles de style -->
-    <link rel="stylesheet" href="css/dashboard.css?v=configuration-1" />
+    <link rel="stylesheet" href="css/dashboard.css?v=automates-2" />
     <link rel="stylesheet" href="css/historique.css" />
     <link rel="stylesheet" href="css/administration.css" />
+    <link rel="stylesheet" href="css/automates.css?v=1" />
+    <link rel="stylesheet" href="css/automate-selector.css?v=1" />
+    <link rel="stylesheet" href="css/supervision-automates.css?v=1" />
 
     <!-- Bibliothèque de visualisation des données (locale) -->
     <script src="libs/chart.umd.min.js" defer></script>
 
     <!-- Modules JavaScript -->
-    <script src="js/dashboard.js?v=configuration-1" defer></script>
+    <script src="js/dashboard.js?v=automates-2" defer></script>
+    <script src="js/automate-selector.js?v=1" defer></script>
     <script src="js/supervision.js" defer></script>
-    <script src="js/communications.js" defer></script>
-    <script src="js/historique.js" defer></script>
+    <script src="js/supervision-automates.js?v=1" defer></script>
+    <script src="js/communications.js?v=automates-1" defer></script>
+    <script src="js/historique.js?v=automates-1" defer></script>
     <script src="js/administration.js" defer></script>
+    <script src="js/automates.js?v=1" defer></script>
+    
   </head>
 
   <body>
@@ -47,8 +54,12 @@
           Tableau de bord
         </button>
 
+        <button class="nav-link" data-page="automates">
+          Automates
+        </button>
+
         <button class="nav-link" data-page="configuration">
-          Configuration
+         Configuration
         </button>
 
         <button class="nav-link" data-page="historique">
@@ -265,7 +276,16 @@
 
         </section>
 
+          <!-- ==================================
+              PAGE DE GESTION DES AUTOMATES
+              ================================== -->
 
+        <section id="automates" class="page">
+
+    <!-- Contenu chargé dynamiquement depuis
+         automates.html par automates.js -->
+
+        </section>
         <!-- ==================================
              PAGE DE CONFIGURATION
              ================================== -->
@@ -323,24 +343,16 @@
                 </div>
 
 
-                <!-- Adresse IP -->
-
+                <!-- Automate associé -->
                 <div class="form-group">
-
-                  <label for="adresse-ip">
-                    Adresse IP de l'automate
-                  </label>
-
-                  <input
-                    type="text"
-                    id="adresse-ip"
-                    placeholder="Ex : 192.168.1.10"
-                    maxlength="45"
-                    required
-                  />
-
+                  <label for="automate-id">Automate associé</label>
+                  <div class="automate-selector">
+                    <input type="search" id="automate-search" placeholder="Rechercher par nom ou adresse IP..." autocomplete="off" aria-label="Rechercher un automate" />
+                    <select id="automate-id" required>
+                      <option value="">Sélectionner un automate</option>
+                    </select>
+                  </div>
                 </div>
-
 
                 <!-- Port Modbus -->
 
@@ -350,14 +362,7 @@
                     Port Modbus
                   </label>
 
-                  <input
-                    type="number"
-                    id="port"
-                    value="502"
-                    min="1"
-                    max="65535"
-                    required
-                  />
+                  <input type="number" id="port" placeholder="Automatique" readonly />
 
                 </div>
 
@@ -579,7 +584,7 @@
 
                   <tr>
                     <th>Nom</th>
-                    <th>Adresse IP</th>
+                    <th>Automate</th>
                     <th>Port</th>
                     <th>Registre</th>
                     <th>Fréquence</th>

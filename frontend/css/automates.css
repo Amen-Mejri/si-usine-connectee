@@ -1,0 +1,495 @@
+
+/* ==================================================
+   INDUFLOW - GESTION DES AUTOMATES
+   ================================================== */
+
+
+/* ==================================================
+   1. NAVIGATION
+   ================================================== */
+
+.nav-link[data-page="automates"] {
+    --nav-icon: var(--icon-cpu);
+}
+
+
+/* ==================================================
+   2. INDICATEURS
+   ================================================== */
+
+#automates .automates-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#automates .automate-stat-total {
+    --stat-color: #2563eb;
+    --stat-bg: #eff6ff;
+    --stat-icon: var(--icon-cpu);
+}
+
+#automates .automate-stat-supervised {
+    --stat-color: #16a34a;
+    --stat-bg: #f0fdf4;
+    --stat-icon: var(--icon-activity);
+}
+
+#automates .automate-stat-variables {
+    --stat-color: #7c3aed;
+    --stat-bg: #f5f3ff;
+    --stat-icon: var(--icon-database);
+}
+
+
+/* ==================================================
+   3. PANNEAUX
+   ================================================== */
+
+#automates .panel {
+    padding: 26px;
+    margin-bottom: 24px;
+}
+
+#automates .panel > h2,
+#automates .automates-list-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+#automates .panel > h2::before,
+#automates .automates-list-header h2::before {
+    content: "";
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    background: var(--primary);
+
+    mask: var(--icon-cpu) center / contain no-repeat;
+    -webkit-mask: var(--icon-cpu) center / contain no-repeat;
+}
+
+#automates .panel > p,
+#automates .automates-list-header p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   4. FORMULAIRE
+   ================================================== */
+
+#automates #automate-form {
+    margin-top: 24px;
+}
+
+#automates .automate-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+#automates .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+#automates .form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#automates .form-group input,
+#automates .form-group textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition);
+}
+
+#automates .form-group input::placeholder,
+#automates .form-group textarea::placeholder {
+    color: #94a3b8;
+}
+
+#automates .form-group input:hover,
+#automates .form-group textarea:hover {
+    border-color: #94a3b8;
+}
+
+#automates .form-group input:focus,
+#automates .form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+#automates .automate-description-group {
+    grid-column: 1 / -1;
+}
+
+#automates textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+
+/* ==================================================
+   5. INFORMATIONS
+   ================================================== */
+
+#automates .automate-information {
+    margin-top: 20px;
+    padding: 15px 18px;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-left: 3px solid var(--primary);
+    border-radius: 9px;
+}
+
+#automates .automate-information strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #1d4ed8;
+    font-size: 13px;
+}
+
+#automates .automate-information p {
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+#automates .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+#automates .form-actions button {
+    min-height: 42px;
+}
+
+
+/* ==================================================
+   6. EN-TÊTE DE LA LISTE
+   ================================================== */
+
+#automates .automates-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+#automates .automates-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 22px 0 18px;
+}
+
+
+/* ==================================================
+   7. RECHERCHE
+   ================================================== */
+
+#automates .automates-search {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+}
+
+#automates .automates-search::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    width: 17px;
+    height: 17px;
+    transform: translateY(-50%);
+    background: #64748b;
+    pointer-events: none;
+
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#automates #automates-search {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 13px 10px 40px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #ffffff;
+    color: var(--text);
+    outline: none;
+    font-size: 13px;
+}
+
+#automates #automates-search:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+#automates #automates-results-count {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* ==================================================
+   8. TABLEAU
+   ================================================== */
+
+#automates .table-container {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+#automates .automates-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+}
+
+#automates .automates-table th {
+    padding: 14px 16px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+#automates .automates-table td {
+    padding: 17px 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+#automates .automates-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+#automates .automates-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+#automates .automate-name {
+    display: block;
+    color: var(--text);
+    font-weight: 700;
+}
+
+#automates .automate-description {
+    display: block;
+    max-width: 270px;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+#automates .automate-network {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+#automates .automate-variable-count {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#automates .automate-active-count {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ==================================================
+   9. BADGES D'ÉTAT
+   ================================================== */
+
+#automates .automate-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#automates .automate-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+#automates .automate-status-supervised {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+#automates .automate-status-inactive {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* ==================================================
+   10. ACTIONS
+   ================================================== */
+
+#automates .automate-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+#automates .btn-edit,
+#automates .btn-delete {
+    padding: 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    transition: all var(--transition);
+}
+
+#automates .btn-edit {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #dbeafe;
+}
+
+#automates .btn-edit:hover:not(:disabled) {
+    background: #dbeafe;
+}
+
+#automates .btn-delete {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #fee2e2;
+}
+
+#automates .btn-delete:hover:not(:disabled) {
+    background: #fee2e2;
+}
+
+#automates .automate-readonly {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+
+/* ==================================================
+   11. MESSAGES
+   ================================================== */
+
+#automates #automate-message:empty {
+    display: none;
+}
+
+#automates #automate-message:not(:empty) {
+    margin-top: 18px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+#automates #automate-message.message-success {
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+#automates #automate-message.message-error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+#automates .empty-table {
+    padding: 35px 20px;
+    text-align: center;
+    color: var(--muted);
+}
+
+#automates .automates-footer {
+    margin-top: 15px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* ==================================================
+   12. RESPONSIVE DESIGN
+   ================================================== */
+
+@media (max-width: 1100px) {
+
+    #automates .automate-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    #automates .automates-stats {
+        grid-template-columns: 1fr;
+    }
+
+    #automates .automate-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #automates .panel {
+        padding: 18px;
+    }
+
+    #automates .automates-search {
+        max-width: none;
+    }
+
+    #automates .automates-list-header {
+        align-items: flex-start;
+    }
+
+}

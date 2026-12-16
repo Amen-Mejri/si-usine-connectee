@@ -1,3 +1,4 @@
+
 const express = require("express");
 const path = require("path");
 const session = require("express-session");
@@ -5,6 +6,7 @@ const helmet = require("helmet");
 const pool = require("./config/database");
 
 const authRoutes = require("./routes/authRoutes");
+const automateRoutes = require("./routes/automateRoutes");
 const variableRoutes = require("./routes/variableRoutes");
 const mesureRoutes = require("./routes/mesureRoutes");
 const userRoutes = require("./routes/userRoutes");
@@ -50,9 +52,11 @@ app.use(
         },
 
         // Application accessible en HTTP sur le réseau local
+
         strictTransportSecurity: false,
 
         // Compatibilité avec le déploiement HTTP local
+
         crossOriginOpenerPolicy: false,
         originAgentCluster: false,
     })
@@ -74,9 +78,9 @@ app.use(
 
         cookie: {
             httpOnly: true,
-            secure: false, // Déploiement HTTP sur le réseau local
+            secure: false,
             sameSite: "lax",
-            maxAge: 1000 * 60 * 60 * 2, // 2 heures
+            maxAge: 1000 * 60 * 60 * 2,
         },
     })
 );
@@ -85,6 +89,7 @@ app.use(
 // Routes API
 
 app.use("/api/auth", authRoutes);
+app.use("/api/automates", automateRoutes);
 app.use("/api/variables", variableRoutes);
 app.use("/api/mesures", mesureRoutes);
 app.use("/api/users", userRoutes);
@@ -137,12 +142,14 @@ app.get("/api/health/database", async (req, res) => {
 app.use((error, req, res, next) => {
 
     if (error.type === "entity.too.large") {
+
         return res.status(413).json({
             message: "La taille de la requête est trop importante.",
         });
     }
 
     if (error.type === "entity.parse.failed") {
+
         return res.status(400).json({
             message: "Le format JSON de la requête est invalide.",
         });

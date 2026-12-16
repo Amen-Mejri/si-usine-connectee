@@ -1,0 +1,256 @@
+
+/* ==================================================
+   INDUFLOW - SÉLECTEUR DYNAMIQUE DES AUTOMATES
+   ================================================== */
+
+
+/* ==============================
+   Conteneur principal
+   ============================== */
+
+#configuration .automate-combobox {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* ==============================
+   Select interne masqué
+   ============================== */
+
+#configuration .automate-combobox #automate-id {
+    display: none !important;
+}
+
+
+/* ==============================
+   Champ de recherche
+   ============================== */
+
+#configuration .automate-combobox #automate-search {
+    width: 100%;
+    min-width: 0;
+    padding-left: 14px;
+    padding-right: 46px;
+
+    background-image: none;
+
+    cursor: text;
+}
+
+#configuration .automate-combobox #automate-search:focus {
+    border-color: var(--primary);
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+#configuration .automate-combobox #automate-search:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+
+/* ==============================
+   Bouton d'ouverture
+   ============================== */
+
+#configuration .automate-dropdown-toggle {
+    position: absolute;
+
+    top: 0;
+    right: 0;
+
+    width: 44px;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+
+    color: #64748b;
+
+    cursor: pointer;
+}
+
+#configuration .automate-dropdown-toggle::before {
+    content: "";
+
+    width: 17px;
+    height: 17px;
+
+    background: currentColor;
+
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+
+    transition: transform 0.2s ease;
+}
+
+#configuration .automate-combobox.is-open
+.automate-dropdown-toggle::before {
+    transform: rotate(180deg);
+}
+
+#configuration .automate-dropdown-toggle:hover {
+    color: var(--primary);
+}
+
+#configuration .automate-dropdown-toggle:disabled {
+    cursor: not-allowed;
+}
+
+
+/* ==============================
+   Liste déroulante
+   ============================== */
+
+#configuration .automate-dropdown-list {
+    position: absolute;
+
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+
+    z-index: 100;
+
+    max-height: 270px;
+
+    padding: 5px;
+
+    overflow-y: auto;
+
+    background: #ffffff;
+
+    border: 1px solid #dbe3ee;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 10px 25px rgba(15, 23, 42, 0.12),
+        0 3px 8px rgba(15, 23, 42, 0.05);
+}
+
+#configuration .automate-dropdown-list[hidden] {
+    display: none !important;
+}
+
+
+/* ==============================
+   Options
+   ============================== */
+
+#configuration .automate-dropdown-option {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 12px 14px;
+
+    border-radius: 7px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease;
+}
+
+#configuration .automate-dropdown-option:hover,
+#configuration .automate-dropdown-option.highlighted {
+    background: #eff6ff;
+}
+
+#configuration .automate-dropdown-option.selected {
+    background: #eff6ff;
+}
+
+
+/* ==============================
+   Informations de l'automate
+   ============================== */
+
+#configuration .automate-option-information {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 0;
+}
+
+#configuration .automate-option-name {
+    color: #0f172a;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+#configuration .automate-option-ip {
+    color: #64748b;
+
+    font-size: 12px;
+
+    font-weight: 400;
+}
+
+#configuration .automate-option-check {
+    color: #2563eb;
+
+    font-size: 17px;
+
+    font-weight: 700;
+
+    flex-shrink: 0;
+}
+
+
+/* ==============================
+   Aucun résultat
+   ============================== */
+
+#configuration .automate-option-empty {
+    padding: 18px 12px;
+
+    color: #64748b;
+
+    font-size: 13px;
+
+    text-align: center;
+}
+
+
+/* ==============================
+   Port automatique
+   ============================== */
+
+#configuration #port[readonly] {
+    background-color: #f1f5f9;
+
+    color: #64748b;
+
+    cursor: default;
+}
+
+#configuration #port[readonly]:focus {
+    border-color: var(--border);
+
+    box-shadow: none;
+}

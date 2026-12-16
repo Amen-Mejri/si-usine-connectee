@@ -151,10 +151,16 @@
 
         /* Informations de connexion */
 
+        /* Informations de connexion */
+
+        const nomAutomate =
+            variable.automate_nom || "Non associé";
+
         const adresse = creerElement(
             "div",
             "communication-address",
-            `Automate : ${variable.adresse_ip}:${variable.port}` +
+            `Automate : ${nomAutomate}` +
+            ` — ${variable.adresse_ip}:${variable.port}` +
             ` — Unit ID : ${variable.unit_id}`
         );
 

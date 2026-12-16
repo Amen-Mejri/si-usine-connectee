@@ -428,93 +428,108 @@
 
 
     /* ==============================
-       Chargement des variables
-       ============================== */
+   Chargement des variables
+   ============================== */
 
-    async function chargerVariables() {
+async function chargerVariables() {
 
-        const selectionActuelle =
-            elements.variable.value;
+    const selectionActuelle =
+        elements.variable.value;
 
-        const variables = await requeteHistorique(
-            "/api/variables"
+    const variables = await requeteHistorique(
+        "/api/variables"
+    );
+
+    if (!Array.isArray(variables)) {
+
+        throw new Error(
+            "Liste des variables invalide."
         );
-
-        if (!Array.isArray(variables)) {
-
-            throw new Error(
-                "Liste des variables invalide."
-            );
-        }
-
-        const fragment =
-            document.createDocumentFragment();
-
-        const optionInitiale =
-            creerElement(
-                "option",
-                "Sélectionner une variable"
-            );
-
-        optionInitiale.value = "";
-
-        fragment.appendChild(optionInitiale);
-
-        for (const variable of variables) {
-
-            let libelle = variable.nom;
-
-            if (variable.unite) {
-
-                libelle += ` (${variable.unite})`;
-            }
-
-            if (!variable.active) {
-
-                libelle += " — Inactive";
-            }
-
-            const option = creerElement(
-                "option",
-                libelle
-            );
-
-            option.value = String(variable.id);
-
-            fragment.appendChild(option);
-        }
-
-        elements.variable.replaceChildren(fragment);
-
-        // Conserver la sélection précédente
-
-        const selectionExiste = variables.some(
-            variable =>
-                String(variable.id) === selectionActuelle
-        );
-
-        if (selectionExiste) {
-
-            elements.variable.value =
-                selectionActuelle;
-
-        } else if (variables.length > 0) {
-
-            elements.variable.value =
-                String(variables[0].id);
-        }
-
-        elements.rechercher.disabled =
-            variables.length === 0;
-
-        if (variables.length === 0) {
-
-            afficherMessage(
-                "Aucune variable configurée.",
-                "warning"
-            );
-        }
     }
+
+    const fragment =
+        document.createDocumentFragment();
+
+    const optionInitiale =
+        creerElement(
+            "option",
+            "Sélectionner une variable"
+        );
+
+    optionInitiale.value = "";
+
+    fragment.appendChild(optionInitiale);
+
+    for (const variable of variables) {
+
+        let libelle = variable.nom;
+
+        // Ajouter le nom de l'automate associé.
+
+        if (variable.automate_nom) {
+
+            libelle += ` — ${variable.automate_nom}`;
+
+        } else {
+
+            libelle += " — Non associé";
+        }
+
+        // Ajouter l'unité de mesure.
+
+        if (variable.unite) {
+
+            libelle += ` (${variable.unite})`;
+        }
+
+        // Identifier les variables inactives.
+
+        if (!variable.active) {
+
+            libelle += " — Inactive";
+        }
+
+        const option = creerElement(
+            "option",
+            libelle
+        );
+
+        option.value = String(variable.id);
+
+        fragment.appendChild(option);
+    }
+
+    elements.variable.replaceChildren(fragment);
+
+    // Conserver la sélection précédente.
+
+    const selectionExiste = variables.some(
+        variable =>
+            String(variable.id) === selectionActuelle
+    );
+
+    if (selectionExiste) {
+
+        elements.variable.value =
+            selectionActuelle;
+
+    } else if (variables.length > 0) {
+
+        elements.variable.value =
+            String(variables[0].id);
+    }
+
+    elements.rechercher.disabled =
+        variables.length === 0;
+
+    if (variables.length === 0) {
+
+        afficherMessage(
+            "Aucune variable configurée.",
+            "warning"
+        );
+    }
+}
 
 
     /* ==============================
