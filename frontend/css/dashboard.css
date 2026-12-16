@@ -2897,3 +2897,23 @@ a:focus-visible {
   }
 
 }
+/* Sélection de l'automate associé */
+#configuration .automate-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+#configuration #automate-search,
+#configuration #automate-id { width: 100%; }
+#configuration #automate-id { cursor: pointer; }
+#configuration #port[readonly] {
+  background-color: #f1f5f9;
+  color: #64748b;
+  cursor: default;
+}
+#configuration #port[readonly]:focus {
+  border-color: var(--border);
+  box-shadow: none;
+}

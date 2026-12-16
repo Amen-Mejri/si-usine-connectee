@@ -393,6 +393,11 @@
         const carte = creerElement(
             "article", "chart-card"
         );
+        carte.dataset.automateId =
+            String(variable.automate_id ?? "");
+
+        carte.dataset.automateNom =
+            variable.automate_nom || "";
 
         const header = creerElement(
             "div", "chart-card-header"
@@ -1518,6 +1523,12 @@
             ancienneVariable.unite !== variable.unite;
 
         element.variable = variable;
+
+        element.carte.dataset.automateId =
+            String(variable.automate_id ?? "");
+
+        element.carte.dataset.automateNom =
+            variable.automate_nom || "";
 
         actualiserEtatAcquisition(element);
 

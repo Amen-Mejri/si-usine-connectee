@@ -17,15 +17,32 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
 );
 
 
--- Table de configuration des variables à surveiller
-CREATE TABLE IF NOT EXISTS variables (
+-- Table des automates industriels
+CREATE TABLE IF NOT EXISTS automates (
     id INT AUTO_INCREMENT PRIMARY KEY,
 
-    nom VARCHAR(100) NOT NULL,
+    nom VARCHAR(100) NOT NULL UNIQUE,
 
     adresse_ip VARCHAR(45) NOT NULL,
 
     port INT NOT NULL DEFAULT 502,
+
+    description VARCHAR(255),
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_automates_adresse_port
+        UNIQUE (adresse_ip, port)
+);
+
+
+-- Table de configuration des variables à surveiller
+CREATE TABLE IF NOT EXISTS variables (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    automate_id INT NOT NULL,
+
+    nom VARCHAR(100) NOT NULL,
 
     unit_id INT NOT NULL DEFAULT 1,
 
@@ -51,7 +68,12 @@ CREATE TABLE IF NOT EXISTS variables (
 
     active BOOLEAN NOT NULL DEFAULT TRUE,
 
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_variables_automate
+        FOREIGN KEY (automate_id)
+        REFERENCES automates(id)
+        ON DELETE RESTRICT
 );
 
 

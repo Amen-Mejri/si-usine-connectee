@@ -25,17 +25,32 @@ let utilisateurConnecte = null;
 
 // Cache local des variables récupérées depuis MariaDB
 let variables = [];
+
+// Cache local des automates
+let automatesConfiguration = [];
+
+let chargementAutomates = 0;
+
+const automateSelect = document.getElementById("automate-id");
+const automateSearch = document.getElementById("automate-search");
+const portAutomate = document.getElementById("port");
+
 let operationEnCours = false;
 
+
 // Titres des différentes pages
+
 const titresPages = {
     supervision: "Tableau de bord",
+    automates: "Automates",
     configuration: "Configuration",
     historique: "Historique",
     administration: "Administration"
 };
 
+
 // Libellés des types de registres
+
 const typesRegistres = {
     holding_register: "Holding Register",
     input_register: "Input Register",
@@ -71,8 +86,11 @@ async function chargerUtilisateur() {
             `${data.user.username} | ${role}`;
 
         // Restrictions selon le rôle
+
         adminMenu.hidden = data.user.role !== "admin";
-        configurationPanel.hidden = data.user.role !== "admin";
+
+        configurationPanel.hidden =
+            data.user.role !== "admin";
 
         await chargerVariables();
 
@@ -126,11 +144,23 @@ function afficherPage(nomPage) {
     }
 
     pageTitle.textContent = titresPages[nomPage];
+
+    // Actualiser les automates et les variables
+    // lors de l'ouverture de Configuration
+
+    if (nomPage === "configuration") {
+
+        chargerAutomatesConfiguration();
+
+        chargerVariables();
+    }
 }
+
 
 navLinks.forEach((link) => {
 
     link.addEventListener("click", () => {
+
         afficherPage(link.dataset.page);
     });
 });
@@ -174,18 +204,24 @@ logoutButton.addEventListener("click", async () => {
    ============================== */
 
 // Effectuer une requête vers le backend
+
 async function requeteAPI(url, options = {}) {
 
     const response = await fetch(url, {
+
         ...options,
+
         credentials: "same-origin",
+
         headers: {
             "Content-Type": "application/json",
             ...options.headers
         }
     });
 
+
     // Redirection si la session a expiré
+
     if (response.status === 401) {
 
         window.location.replace("/");
@@ -195,7 +231,9 @@ async function requeteAPI(url, options = {}) {
 
     const data = await response.json().catch(() => null);
 
+
     // Gestion des erreurs du serveur
+
     if (!response.ok) {
 
         throw new Error(
@@ -204,6 +242,7 @@ async function requeteAPI(url, options = {}) {
     }
 
     if (data === null) {
+
         throw new Error("Réponse invalide du serveur.");
     }
 
@@ -211,7 +250,168 @@ async function requeteAPI(url, options = {}) {
 }
 
 
-// Charger les variables enregistrées dans MariaDB
+/* ==============================
+   Sélection dynamique des automates
+   ============================== */
+
+async function chargerAutomatesConfiguration() {
+
+    const numero = ++chargementAutomates;
+
+    automateSelect.disabled = true;
+
+    saveVariable.disabled = true;
+
+    try {
+
+        const data = await requeteAPI("/api/automates");
+
+        if (numero !== chargementAutomates) {
+            return;
+        }
+
+        if (!Array.isArray(data)) {
+
+            throw new Error("Liste des automates invalide.");
+        }
+
+        automatesConfiguration = data;
+
+        afficherOptionsAutomates();
+
+    } catch (error) {
+
+        if (numero !== chargementAutomates) {
+            return;
+        }
+
+        automatesConfiguration = [];
+
+        afficherOptionsAutomates();
+
+        afficherMessage(
+            "Impossible de charger les automates : " +
+            error.message,
+            "error"
+        );
+
+    } finally {
+
+        if (numero === chargementAutomates) {
+
+            automateSelect.disabled = false;
+
+            saveVariable.disabled = operationEnCours;
+        }
+    }
+}
+
+
+/* ==============================
+   Affichage des options
+   ============================== */
+
+function afficherOptionsAutomates() {
+
+    const selection = automateSelect.value;
+
+    const recherche = automateSearch.value
+        .trim()
+        .toLowerCase();
+
+    automateSelect.replaceChildren();
+
+
+    // Option par défaut
+
+    const optionVide = new Option(
+
+        automatesConfiguration.length
+
+            ? "Sélectionner un automate"
+
+            : "Aucun automate enregistré",
+
+        ""
+    );
+
+    automateSelect.appendChild(optionVide);
+
+
+    // Filtrage par nom ou adresse IP
+
+    for (const automate of automatesConfiguration) {
+
+        const texte =
+            `${automate.nom} ${automate.adresse_ip}`
+                .toLowerCase();
+
+        if (
+            texte.includes(recherche) ||
+            String(automate.id) === selection
+        ) {
+
+            const option = new Option(
+
+                `${automate.nom} — ${automate.adresse_ip}`,
+
+                String(automate.id)
+            );
+
+            automateSelect.appendChild(option);
+        }
+    }
+
+
+    // Conserver l'automate sélectionné
+
+    automateSelect.value = selection;
+
+    if (automateSelect.selectedIndex < 0) {
+
+        automateSelect.value = "";
+    }
+
+    actualiserPortAutomate();
+}
+
+
+/* ==============================
+   Actualisation automatique du port
+   ============================== */
+
+function actualiserPortAutomate() {
+
+    const automate = automatesConfiguration.find(
+
+        a => String(a.id) === automateSelect.value
+    );
+
+    portAutomate.value = automate
+        ? automate.port
+        : "";
+}
+
+
+/* ==============================
+   Événements du sélecteur
+   ============================== */
+
+automateSearch.addEventListener(
+    "input",
+    afficherOptionsAutomates
+);
+
+automateSelect.addEventListener(
+    "change",
+    actualiserPortAutomate
+);
+
+
+/* ==============================
+   Chargement des variables
+   ============================== */
+
 async function chargerVariables() {
 
     try {
@@ -219,6 +419,7 @@ async function chargerVariables() {
         const data = await requeteAPI("/api/variables");
 
         if (!Array.isArray(data)) {
+
             throw new Error("Liste des variables invalide.");
         }
 
@@ -233,9 +434,11 @@ async function chargerVariables() {
         variablesTable.replaceChildren();
 
         const ligne = variablesTable.insertRow();
+
         const cellule = ligne.insertCell();
 
         cellule.colSpan = 8;
+
         cellule.className = "empty-table message-error";
 
         cellule.textContent =
@@ -248,17 +451,26 @@ async function chargerVariables() {
 }
 
 
+/* ==============================
+   Gestion des opérations
+   ============================== */
+
 // Bloquer les actions pendant une opération
+
 function definirOperationEnCours(etat) {
 
     operationEnCours = etat;
 
-    saveVariable.disabled = etat;
+    saveVariable.disabled =
+        etat || automateSelect.disabled;
+
     cancelVariable.disabled = etat;
 
-    variablesTable.querySelectorAll("button").forEach(bouton => {
-        bouton.disabled = etat;
-    });
+    variablesTable.querySelectorAll("button")
+        .forEach(bouton => {
+
+            bouton.disabled = etat;
+        });
 }
 
 
@@ -267,19 +479,18 @@ function definirOperationEnCours(etat) {
    ============================== */
 
 // Récupérer les données du formulaire
+
 function recupererFormulaire() {
 
     return {
 
         nom: document.getElementById("nom").value.trim(),
 
-        adresse_ip: document.getElementById(
-            "adresse-ip"
-        ).value.trim(),
+        // Identifiant de l'automate associé
+        // L'adresse IP et le port sont récupérés
+        // automatiquement par le backend.
 
-        port: Number(
-            document.getElementById("port").value
-        ),
+        automate_id: Number(automateSelect.value),
 
         unit_id: Number(
             document.getElementById("unit-id").value
@@ -300,12 +511,14 @@ function recupererFormulaire() {
         unite: document.getElementById("unite").value.trim(),
 
         // Conversion de la valeur brute
+
         facteur_echelle: document.getElementById(
             "facteur-echelle"
         ).valueAsNumber,
 
         // Décalage fixé à zéro pour conserver
         // la compatibilité avec le backend.
+
         decalage: 0,
 
         active: document.getElementById(
@@ -315,27 +528,52 @@ function recupererFormulaire() {
 }
 
 
-// Afficher un message
+/* ==============================
+   Affichage des messages
+   ============================== */
+
 function afficherMessage(message, type) {
 
     variableMessage.textContent = message;
 
     variableMessage.className =
         type === "error"
+
             ? "message-error"
+
             : "message-success";
 }
 
 
-// Réinitialiser le formulaire
+/* ==============================
+   Réinitialisation du formulaire
+   ============================== */
+
 function reinitialiserFormulaire() {
 
     variableForm.reset();
 
+
+    // Réinitialisation du sélecteur d'automates
+
+    automateSearch.value = "";
+
+    automateSelect.value = "";
+
+    afficherOptionsAutomates();
+
+
+    // Réinitialisation de l'identifiant
+
     document.getElementById("variable-id").value = "";
 
+
     // Facteur de conversion par défaut
+
     document.getElementById("facteur-echelle").value = "1";
+
+
+    // Retour au mode ajout
 
     document.getElementById("form-title").textContent =
         "Ajouter une variable";
@@ -343,7 +581,11 @@ function reinitialiserFormulaire() {
     document.getElementById("save-variable").textContent =
         "Ajouter la variable";
 
+
+    // Effacement des messages
+
     variableMessage.textContent = "";
+
     variableMessage.className = "";
 }
 
@@ -358,14 +600,23 @@ variableForm.addEventListener("submit", async (event) => {
 
     if (
         utilisateurConnecte?.role !== "admin" ||
-        operationEnCours
+        operationEnCours ||
+        automateSelect.disabled
     ) {
         return;
     }
 
     const variable = recupererFormulaire();
 
-    if (!variable.nom || !variable.adresse_ip) {
+
+    // Vérification des champs obligatoires
+
+    if (
+        !variable.nom ||
+        !automatesConfiguration.some(
+            a => Number(a.id) === variable.automate_id
+        )
+    ) {
 
         afficherMessage(
             "Veuillez remplir les champs obligatoires.",
@@ -375,7 +626,9 @@ variableForm.addEventListener("submit", async (event) => {
         return;
     }
 
+
     // Vérification du facteur d'échelle
+
     if (!Number.isFinite(variable.facteur_echelle)) {
 
         afficherMessage(
@@ -388,12 +641,14 @@ variableForm.addEventListener("submit", async (event) => {
 
     const id = document.getElementById("variable-id").value;
 
+
     // Protection des anciennes configurations
     // contenant un décalage différent de zéro.
 
     if (id) {
 
         const ancienneVariable = variables.find(
+
             v => String(v.id) === String(id)
         );
 
@@ -403,9 +658,13 @@ variableForm.addEventListener("submit", async (event) => {
         ) {
 
             const confirmation = confirm(
+
                 "Cette variable possède un ancien décalage " +
+
                 "différent de zéro. L'enregistrement de cette " +
+
                 "configuration remettra ce décalage à zéro. " +
+
                 "Voulez-vous continuer ?"
             );
 
@@ -419,11 +678,18 @@ variableForm.addEventListener("submit", async (event) => {
 
     try {
 
-        // POST pour ajouter, PUT pour modifier
+        // POST pour ajouter
+        // PUT pour modifier
+
         const data = await requeteAPI(
-            id ? `/api/variables/${id}` : "/api/variables",
+
+            id
+                ? `/api/variables/${id}`
+                : "/api/variables",
+
             {
                 method: id ? "PUT" : "POST",
+
                 body: JSON.stringify(variable)
             }
         );
@@ -432,7 +698,9 @@ variableForm.addEventListener("submit", async (event) => {
 
         afficherMessage(data.message, "success");
 
+
         // Recharger les données depuis MariaDB
+
         await chargerVariables();
 
     } catch (error) {
@@ -457,13 +725,17 @@ function afficherVariables() {
     if (variables.length === 0) {
 
         const ligne = document.createElement("tr");
+
         const cellule = document.createElement("td");
 
         cellule.colSpan = 8;
+
         cellule.className = "empty-table";
+
         cellule.textContent = "Aucune variable configurée.";
 
         ligne.appendChild(cellule);
+
         variablesTable.appendChild(ligne);
 
     } else {
@@ -481,12 +753,22 @@ function afficherVariables() {
                 typesRegistres[variable.type_registre] ||
                 variable.type_registre;
 
+
+            // Affichage du nom de l'automate
+            // à la place de son adresse IP
+
             const valeurs = [
+
                 nomFormate,
-                variable.adresse_ip,
+
+                variable.automate_nom || "Non associé",
+
                 variable.port,
+
                 `${typeRegistre} : ${variable.adresse_registre}`,
+
                 `${variable.frequence} s`,
+
                 variable.unite || "—"
             ];
 
@@ -499,51 +781,80 @@ function afficherVariables() {
                 ligne.appendChild(cellule);
             });
 
-            // État de la variable
+
+            /* État de la variable */
+
             const celluleEtat = document.createElement("td");
+
             const statut = document.createElement("span");
 
             statut.className = variable.active
+
                 ? "status-active"
+
                 : "status-inactive";
 
             statut.textContent = variable.active
+
                 ? "Active"
+
                 : "Inactive";
 
             celluleEtat.appendChild(statut);
+
             ligne.appendChild(celluleEtat);
 
-            // Boutons d'action
-            const celluleActions = document.createElement("td");
+
+            /* Boutons d'action */
+
+            const celluleActions =
+                document.createElement("td");
 
             if (utilisateurConnecte?.role === "admin") {
 
+
                 // Bouton Modifier
-                const boutonModifier = document.createElement("button");
+
+                const boutonModifier =
+                    document.createElement("button");
 
                 boutonModifier.type = "button";
+
                 boutonModifier.className = "btn-edit";
+
                 boutonModifier.textContent = "Modifier";
+
                 boutonModifier.disabled = operationEnCours;
 
                 boutonModifier.addEventListener("click", () => {
+
                     modifierVariable(variable.id);
                 });
 
+
                 // Bouton Supprimer
-                const boutonSupprimer = document.createElement("button");
+
+                const boutonSupprimer =
+                    document.createElement("button");
 
                 boutonSupprimer.type = "button";
+
                 boutonSupprimer.className = "btn-delete";
+
                 boutonSupprimer.textContent = "Supprimer";
+
                 boutonSupprimer.disabled = operationEnCours;
 
                 boutonSupprimer.addEventListener("click", () => {
+
                     supprimerVariable(variable.id);
                 });
 
+
+                // Ajouter les boutons
+
                 celluleActions.appendChild(boutonModifier);
+
                 celluleActions.appendChild(boutonSupprimer);
 
             } else {
@@ -552,6 +863,7 @@ function afficherVariables() {
             }
 
             ligne.appendChild(celluleActions);
+
             variablesTable.appendChild(ligne);
         });
     }
@@ -579,18 +891,32 @@ function modifierVariable(id) {
         return;
     }
 
+
     // Charger les valeurs dans le formulaire
+
     document.getElementById("variable-id").value =
         variable.id;
 
     document.getElementById("nom").value =
         variable.nom;
 
-    document.getElementById("adresse-ip").value =
-        variable.adresse_ip;
 
-    document.getElementById("port").value =
-        variable.port;
+    // Sélection automatique de l'automate associé
+
+    automateSearch.value = "";
+
+    afficherOptionsAutomates();
+
+    automateSelect.value =
+        String(variable.automate_id ?? "");
+
+
+    // Actualiser automatiquement le port Modbus
+
+    actualiserPortAutomate();
+
+
+    // Paramètres de communication et d'acquisition
 
     document.getElementById("unit-id").value =
         variable.unit_id;
@@ -607,24 +933,39 @@ function modifierVariable(id) {
     document.getElementById("unite").value =
         variable.unite ?? "";
 
+
     // Charger le facteur de conversion
+
     document.getElementById("facteur-echelle").value =
         variable.facteur_echelle ?? 1;
+
+
+    // État de l'acquisition
 
     document.getElementById("variable-active").checked =
         variable.active;
 
+
     // Passer le formulaire en mode modification
+
     document.getElementById("form-title").textContent =
         "Modifier une variable";
 
     document.getElementById("save-variable").textContent =
         "Enregistrer les modifications";
 
+
+    // Effacer les anciens messages
+
     variableMessage.textContent = "";
+
     variableMessage.className = "";
 
+
+    // Défilement vers le formulaire
+
     configurationPanel.scrollIntoView({
+
         behavior: "smooth"
     });
 }
@@ -644,6 +985,7 @@ async function supprimerVariable(id) {
     }
 
     const confirmation = confirm(
+
         "Voulez-vous vraiment supprimer cette variable ?"
     );
 
@@ -656,7 +998,9 @@ async function supprimerVariable(id) {
     try {
 
         const data = await requeteAPI(
+
             `/api/variables/${id}`,
+
             {
                 method: "DELETE"
             }
@@ -666,7 +1010,9 @@ async function supprimerVariable(id) {
 
         afficherMessage(data.message, "success");
 
+
         // Actualiser la liste depuis MariaDB
+
         await chargerVariables();
 
     } catch (error) {
@@ -689,6 +1035,7 @@ function actualiserIndicateurs() {
     document.getElementById("total-variables").textContent =
         variables.length;
 
+
     // Les autres indicateurs sont actualisés
     // par le module de supervision.
 }
@@ -701,6 +1048,7 @@ function actualiserIndicateurs() {
 cancelVariable.addEventListener("click", () => {
 
     if (!operationEnCours) {
+
         reinitialiserFormulaire();
     }
 });
